@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>숙빈 강의 익명 Q&A</title>
+<style>
+  :root{
+    --bg:#f3f5f9;
+    --card:#ffffff;
+    --ink:#151a22;
+    --muted:#5a6472;
+    --line:#e2e7ef;
+    --primary:#2158d8;
+    --primary-press:#1a46ad;
+    --ok-bg:#e3f6ec;
+    --ok-ink:#0b6b3a;
+    --wait-bg:#fff3dd;
+    --wait-ink:#9a5400;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:rgba(33,88,216,.12)}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",Roboto,sans-serif;
+    font-size:17px;
+    line-height:1.6;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:calc(96px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+  /* 상단 머리말 */
+  header{padding:22px 0 4px}
+  .kicker{
+    display:inline-block;font-size:14px;font-weight:700;letter-spacing:.02em;
+    color:var(--primary);background:#e7eefc;border-radius:999px;padding:5px 12px;margin-bottom:12px;
+  }
+  h1{margin:0 0 10px;font-size:26px;line-height:1.3;letter-spacing:-.02em;font-weight:800}
+  .lead{margin:0 0 18px;font-size:16px;color:var(--muted);line-height:1.55}
+  .btn-ask{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:60px;border:0;border-radius:16px;
+    background:var(--primary);color:#fff;font-size:19px;font-weight:800;letter-spacing:-.01em;
+    font-family:inherit;cursor:pointer;
+    box-shadow:0 6px 16px rgba(33,88,216,.25);
+  }
+  .btn-ask:active{background:var(--primary-press)}
+
+  /* 질문 작성 */
+  .panel{
+    background:var(--card);border-radius:var(--radius);padding:20px 18px 18px;
+    margin:18px 0 8px;border:2px solid #c9d8f7;box-shadow:0 8px 24px rgba(21,26,34,.06);
+  }
+  .panel h2{margin:0 0 4px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .panel .panel-sub{margin:0 0 18px;font-size:15px;color:var(--muted)}
+  .field-label{display:block;font-size:16px;font-weight:700;margin:0 0 10px}
+  .field-label .req{color:#c1121f;font-size:15px;font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .chip{
+    font-family:inherit;font-size:16px;font-weight:600;color:#2b3442;
+    background:#f4f6fa;border:1.5px solid var(--line);border-radius:999px;
+    padding:11px 15px;min-height:46px;cursor:pointer;line-height:1.2;
+  }
+  .chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+  textarea{
+    width:100%;min-height:150px;padding:14px 15px;font-family:inherit;font-size:17px;line-height:1.6;
+    color:var(--ink);background:#fbfcfe;border:1.5px solid #cbd4e1;border-radius:14px;resize:vertical;
+  }
+  textarea:focus,input:focus{outline:3px solid rgba(33,88,216,.25);outline-offset:1px;border-color:var(--primary)}
+  .counter{text-align:right;font-size:14px;color:var(--muted);margin:6px 2px 14px}
+  .btn-submit{
+    width:100%;min-height:58px;border:0;border-radius:14px;background:var(--primary);color:#fff;
+    font-family:inherit;font-size:19px;font-weight:800;cursor:pointer;
+  }
+  .btn-submit:disabled{background:#9aa9c4;cursor:default}
+  .btn-submit:active:not(:disabled){background:var(--primary-press)}
+  .hint{margin:12px 0 0;font-size:14.5px;color:var(--muted);line-height:1.5}
+  .btn-plain{
+    font-family:inherit;font-size:16px;font-weight:700;color:var(--muted);
+    background:none;border:0;padding:14px 8px;cursor:pointer;text-decoration:underline;
+  }
+
+  /* 완료 안내 */
+  .done{
+    background:#e9f8ef;border:2px solid #a8e0bf;border-radius:var(--radius);
+    padding:20px 18px;margin:18px 0 8px;text-align:center;
+  }
+  .done .big{font-size:19px;font-weight:800;color:#0b6b3a;margin:0 0 8px}
+  .done p{margin:0 0 4px;font-size:16px;color:#22543c;line-height:1.55}
+  .done .sent{
+    margin:14px 0 16px;padding:14px;background:#fff;border-radius:12px;border:1px solid #cfe9d9;
+    text-align:left;font-size:16.5px;white-space:pre-wrap;word-break:break-word;
+  }
+
+  /* 내가 남긴 질문 */
+  .mine{margin:14px 0 0}
+  .mine h2{font-size:16px;font-weight:800;color:var(--muted);margin:0 0 10px}
+  .mine .item{
+    background:#eef3fe;border:1.5px dashed #b9cbf0;border-radius:14px;padding:14px 15px;margin-bottom:10px;
+  }
+  .mine .item p{margin:0;font-size:16.5px;white-space:pre-wrap;word-break:break-word}
+  .mine .item .meta{margin-top:8px;font-size:14px;color:#4a5876;font-weight:600}
+
+  /* 검색 · 필터 */
+  .tools{margin:26px 0 0}
+  .tools h2{font-size:19px;font-weight:800;margin:0 0 12px;letter-spacing:-.01em}
+  .search-box{position:relative;margin-bottom:14px}
+  .search-box input{
+    width:100%;min-height:54px;padding:0 46px 0 46px;font-family:inherit;font-size:17px;color:var(--ink);
+    background:#fff;border:1.5px solid var(--line);border-radius:14px;
+  }
+  .search-box .icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:18px;opacity:.55}
+  .search-box .clear{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    border:0;background:none;font-size:20px;color:#8a94a6;padding:10px 12px;cursor:pointer;
+  }
+  .filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .filters button{
+    min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+    font-family:inherit;font-size:16px;font-weight:700;color:#3a4453;cursor:pointer;line-height:1.2;
+  }
+  .filters button .n{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:2px}
+  .filters button[aria-pressed="true"]{background:#e7eefc;border-color:var(--primary);color:var(--primary)}
+  .filters button[aria-pressed="true"] .n{color:var(--primary)}
+
+  /* 목록 */
+  .list-head{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 12px}
+  .list-head span{font-size:15px;color:var(--muted);font-weight:600}
+  .card{
+    background:var(--card);border-radius:var(--radius);padding:18px 16px 16px;margin-bottom:14px;
+    box-shadow:0 2px 8px rgba(21,26,34,.05);border:1px solid #eceff5;
+  }
+  .card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .no{
+    font-size:14px;font-weight:800;color:#4a5876;background:#eef1f6;border-radius:8px;padding:3px 8px;
+  }
+  .badge{font-size:14px;font-weight:800;border-radius:999px;padding:4px 10px;line-height:1.25}
+  .badge.cat{background:#eef1f7;color:#3a4453}
+  .badge.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .badge.wait{background:var(--wait-bg);color:var(--wait-ink)}
+  .badge.new{background:#e7eefc;color:var(--primary)}
+  .spacer{flex:1}
+  .q{font-size:17.5px;line-height:1.68;margin:0;white-space:pre-wrap;word-break:break-word;font-weight:600}
+  .a{
+    margin:14px 0 0;padding:14px 14px 12px;background:#f7f9fc;border-left:4px solid var(--primary);
+    border-radius:0 12px 12px 0;
+  }
+  .a .who{font-size:14.5px;font-weight:800;color:var(--primary);margin:0 0 6px}
+  .a .body{margin:0;font-size:16.5px;line-height:1.68;white-space:pre-wrap;word-break:break-word}
+  .a.pending{background:#fbfbfb;border-left-color:#d8dee8}
+  .a.pending .who,.a.pending .body{color:var(--muted);font-weight:600;font-size:15.5px}
+  .date{margin:10px 0 0;font-size:13.5px;color:#8a94a6}
+  .empty,.status{
+    text-align:center;font-size:16px;color:var(--muted);padding:28px 16px;line-height:1.6;
+  }
+  .status.error{color:#a4231b}
+  .retry{
+    display:block;margin:6px auto 0;min-height:48px;padding:0 22px;border-radius:12px;
+    border:1.5px solid var(--primary);background:#fff;color:var(--primary);
+    font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;
+  }
+
+  /* 하단 고정 버튼 */
+  .bottom-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top,rgba(243,245,249,.98) 55%,rgba(243,245,249,0));
+  }
+  .bottom-bar .inner{max-width:640px;margin:0 auto}
+  .bottom-bar button{
+    width:100%;min-height:56px;border:0;border-radius:16px;background:var(--primary);color:#fff;
+    font-family:inherit;font-size:18.5px;font-weight:800;cursor:pointer;
+    box-shadow:0 6px 18px rgba(33,88,216,.28);
+  }
+  .bottom-bar button:active{background:var(--primary-press)}
+  .bottom-bar.hidden{display:none}
+
+  footer{margin:8px 0 24px;text-align:center;font-size:14px;color:#8a94a6;line-height:1.6}
+  details.help{margin:18px 0 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  details.help summary{font-size:16px;font-weight:700;cursor:pointer}
+  details.help p{margin:10px 0 0;font-size:15.5px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="kicker">숙빈 강의 · 수강생 전용</span>
+    <h1>숙빈 강의 익명 Q&amp;A</h1>
+    <p class="lead">로그인 없이 익명으로 질문하세요.<br>수빈 강사의 답변을 여기에서 바로 볼 수 있어요.</p>
+    <button class="btn-ask" id="askTop" type="button">✍️ 익명으로 질문 남기기</button>
+  </header>
+
+  <!-- 질문 작성 -->
+  <section class="panel" id="askPanel" hidden aria-labelledby="askTitle">
+    <h2 id="askTitle">✍️ 익명으로 질문 남기기</h2>
+    <p class="panel-sub">이름과 연락처는 받지 않습니다. 편하게 물어보세요.</p>
+    <form id="qform" novalidate>
+      <span class="field-label" id="catLabel">1. 어떤 내용인가요? <span class="req">*</span></span>
+      <div class="chips" id="chips" role="group" aria-labelledby="catLabel"></div>
+
+      <label class="field-label" for="qtext">2. 질문 내용 <span class="req">*</span></label>
+      <textarea id="qtext" maxlength="2000" placeholder="예) 청소는 체크아웃 몇 시에 들어가면 되나요?&#10;예) 2월에 요금을 올리려면 어디서 바꾸나요?" aria-describedby="counter"></textarea>
+      <div class="counter" id="counter"><span id="cnt">0</span> / 2000자</div>
+
+      <button class="btn-submit" id="submitBtn" type="submit">익명으로 등록하기</button>
+      <p class="hint" id="formMsg">질문은 수빈 강사에게만 전달되며, 답변이 달리면 이 페이지에 표시됩니다.</p>
+      <div style="text-align:center"><button class="btn-plain" id="closePanel" type="button">닫기</button></div>
+    </form>
+  </section>
+
+  <!-- 완료 안내 -->
+  <section class="done" id="doneBox" hidden>
+    <p class="big">✅ 질문이 등록되었어요!</p>
+    <p>수빈 강사가 확인하는 대로 답변이 이 페이지에 달립니다.</p>
+    <div class="sent" id="doneText"></div>
+    <button class="btn-submit" id="againBtn" type="button">다른 질문 남기기</button>
+  </section>
+
+  <!-- 내가 남긴 질문(등록 대기) -->
+  <section class="mine" id="mineBox" hidden>
+    <h2>방금 남긴 내 질문</h2>
+    <div id="mineList"></div>
+  </section>
+
+  <!-- 검색·필터 -->
+  <section class="tools">
+    <h2>질문·답변 모아보기</h2>
+    <div class="search-box">
+      <span class="icon" aria-hidden="true">🔍</span>
+      <input id="search" type="search" placeholder="질문·답변 키워드 검색" aria-label="질문·답변 키워드 검색">
+      <button class="clear" id="clearSearch" type="button" aria-label="검색어 지우기" hidden>×</button>
+    </div>
+    <div class="filters" role="group" aria-label="답변 상태 필터">
+      <button type="button" data-filter="all" aria-pressed="true">전체<span class="n" id="nAll">-</span></button>
+      <button type="button" data-filter="done" aria-pressed="false">답변 완료<span class="n" id="nDone">-</span></button>
+      <button type="button" data-filter="wait" aria-pressed="false">답변 대기<span class="n" id="nWait">-</span></button>
+    </div>
+  </section>
+
+  <div class="list-head"><span id="listCount"></span><span id="updatedAt"></span></div>
+  <main id="list" aria-live="polite"></main>
+  <div class="status" id="status">불러오는 중…</div>
+
+  <details class="help">
+    <summary>질문이 안 보이거나 오류가 날 때</summary>
+    <p>아래 <b>새로고침</b>을 눌러 주세요. 등록한 질문은 보통 1분 안에 목록에 나타납니다. 목록이 계속 비어 있으면 잠시 후 다시 열어 주세요.</p>
+  </details>
+  <div style="text-align:center;margin-top:10px">
+    <button class="retry" id="refresh" type="button">새로고침</button>
+  </div>
+
+  <footer>숙빈 강의 익명 Q&amp;A · 익명으로 등록되며, 답변은 이 페이지에 공개됩니다.</footer>
+</div>
+
+<div class="bottom-bar" id="bottomBar">
+  <div class="inner"><button type="button" id="askBottom">✍️ 익명으로 질문 남기기</button></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── 연결 정보 ───────────────────────────────────────── */
+  var FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSek_d3qkjFFvbQiDkNgouTSiFOFD07bntbW8TcIwv8Jxn81hQ/formResponse";
+  var ENTRY_CAT   = "entry.208163427";
+  var ENTRY_Q     = "entry.2069244654";
+  var SHEET_ID    = "1uo5iac4qmv7LrOOTwHv8dee8JoqApIRa9yTbaMEcPYg";
+  var CSV_URL     = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv";
+  var STORE_KEY   = "subin_qna_mine_v1";
+  var MAX_LEN     = 2000;
+
+  var CATEGORIES = ["숙소 운영","청소·정비","요금·할인","예약·플랫폼","세무·행정","마케팅·콘텐츠","기타"];
+
+  var selectedCat = "";
+  var allRows = [];          /* {no, ts, cat, q, a, answered, isNew} */
+  var filter = "all";
+  var keyword = "";
+  var loading = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ── 카테고리 버튼 ───────────────────────────────────── */
+  var chips = $("chips");
+  CATEGORIES.forEach(function(name){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = name;
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){
+      selectedCat = (selectedCat === name) ? "" : name;
+      Array.prototype.forEach.call(chips.children, function(c){
+        c.setAttribute("aria-pressed", c.textContent === selectedCat ? "true" : "false");
+      });
+      setFormMsg("");
+    });
+    chips.appendChild(b);
+  });
+
+  /* ── 패널 열기/닫기 ──────────────────────────────────── */
+  function openPanel(){
+    $("doneBox").hidden = true;
+    $("askPanel").hidden = false;
+    $("bottomBar").classList.add("hidden");
+    $("askPanel").scrollIntoView({behavior:"smooth", block:"start"});
+    setFormMsg("");
+  }
+  function closePanel(){
+    $("askPanel").hidden = true;
+    $("bottomBar").classList.remove("hidden");
+  }
+  $("askTop").addEventListener("click", openPanel);
+  $("askBottom").addEventListener("click", openPanel);
+  $("closePanel").addEventListener("click", closePanel);
+  $("againBtn").addEventListener("click", function(){
+    $("doneBox").hidden = true;
+    $("qtext").value = "";
+    $("cnt").textContent = "0";
+    selectedCat = "";
+    Array.prototype.forEach.call(chips.children, function(c){ c.setAttribute("aria-pressed","false"); });
+    openPanel();
+  });
+
+  $("qtext").addEventListener("input", function(){
+    $("cnt").textContent = String(this.value.length);
+  });
+
+  function setFormMsg(msg, isError){
+    var el = $("formMsg");
+    el.textContent = msg || "질문은 수빈 강사에게만 전달되며, 답변이 달리면 이 페이지에 표시됩니다.";
+    el.style.color = isError ? "#a4231b" : "";
+    el.style.fontWeight = isError ? "700" : "";
+  }
+
+  /* ── 질문 제출(폼으로 직접 전송) ──────────────────────── */
+  $("qform").addEventListener("submit", function(e){
+    e.preventDefault();
+    var text = $("qtext").value.trim();
+    if(!selectedCat){ setFormMsg("카테고리를 먼저 골라 주세요.", true); return; }
+    if(text.length < 2){ setFormMsg("질문 내용을 조금 더 적어 주세요.", true); return; }
+    if(text.length > MAX_LEN){ setFormMsg("질문은 2000자까지 쓸 수 있어요.", true); return; }
+
+    var btn = $("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "등록 중…";
+    setFormMsg("");
+
+    var body = new FormData();
+    body.append(ENTRY_CAT, selectedCat);
+    body.append(ENTRY_Q, text);
+
+    var done = function(){
+      btn.disabled = false;
+      btn.textContent = "익명으로 등록하기";
+      saveMine({ text: text, cat: selectedCat, ts: Date.now() });
+      $("askPanel").hidden = true;
+      $("doneText").textContent = text;
+      $("doneBox").hidden = false;
+      $("bottomBar").classList.remove("hidden");
+      $("doneBox").scrollIntoView({behavior:"smooth", block:"center"});
+      $("qtext").value = "";
+      $("cnt").textContent = "0";
+      selectedCat = "";
+      Array.prototype.forEach.call(chips.children, function(c){ c.setAttribute("aria-pressed","false"); });
+      renderMine();
+      setTimeout(load, 4000);
+      setTimeout(load, 25000);
+      setTimeout(load, 70000);
+    };
+
+    fetch(FORM_ACTION, {
+      method: "POST",
+      mode: "no-cors",
+      body: body
+    }).then(done).catch(function(){
+      /* 응답을 읽을 수 없는 경우(no-cors)와 실제 실패를 구분할 수 없으므로
+         보낸 것으로 기록해 두고, 목록 반영 여부로 확인할 수 있게 한다. */
+      done();
+    });
+  });
+
+  /* ── 내가 남긴 질문 저장(localStorage) ───────────────── */
+  function readMine(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(err){ return []; }
+  }
+  function writeMine(arr){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0,8))); }catch(err){}
+  }
+  function saveMine(item){
+    var arr = readMine();
+    arr.unshift(item);
+    writeMine(arr);
+    renderMine();
+    updateMineStatus();
+  }
+  function renderMine(){
+    var arr = readMine();
+    var box = $("mineBox");
+    var list = $("mineList");
+    list.textContent = "";
+    if(!arr.length){
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    arr.forEach(function(item){
+      var d = document.createElement("div");
+      d.className = "item";
+      var p = document.createElement("p");
+      p.textContent = item.text;
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = (item.cat ? item.cat + " · " : "") + "등록 확인 중… (목록에 나타나면 자동으로 정리됩니다)";
+      d.appendChild(p);
+      d.appendChild(meta);
+      list.appendChild(d);
+    });
+  }
+  function norm(s){ return String(s || "").replace(/\s+/g, " ").trim(); }
+  function updateMineStatus(){
+    var arr = readMine();
+    if(!arr.length) return;
+    var keep = arr.filter(function(item){
+      var t = norm(item.text);
+      var hit = allRows.some(function(r){ return norm(r.q) === t; });
+      return !hit;   /* 목록에 나타난 질문은 '내 질문'에서 정리 */
+    });
+    if(keep.length !== arr.length){
+      writeMine(keep);
+      renderMine();
+    }
+  }
+
+  /* ── CSV 파싱 ────────────────────────────────────────── */
+  function parseCSV(text){
+    if(text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    var rows = [], row = [], field = "", inQuotes = false;
+    for(var i = 0; i < text.length; i++){
+      var c = text[i];
+      if(inQuotes){
+        if(c === '"'){
+          if(text[i+1] === '"'){ field += '"'; i++; }
+          else { inQuotes = false; }
+        } else { field += c; }
+      } else {
+        if(c === '"'){ inQuotes = true; }
+        else if(c === ","){ row.push(field); field = ""; }
+        else if(c === "\n"){ row.push(field); rows.push(row); row = []; field = ""; }
+        else if(c === "\r"){ /* skip */ }
+        else { field += c; }
+      }
+    }
+    if(field.length || row.length){ row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  /* ── 시트 → 목록 ─────────────────────────────────────── */
+  function colIndex(headers, names, fallback){
+    for(var i = 0; i < headers.length; i++){
+      var h = norm(headers[i]);
+      for(var j = 0; j < names.length; j++){
+        if(h === names[j] || h.indexOf(names[j]) === 0) return i;
+      }
+    }
+    return fallback;
+  }
+
+  function parseSheetTime(s){
+    /* "2026. 12. 3 오후 3:19:03" / "2026. 12. 3 오후 3:19:03" 형태 */
+    var t = norm(s);
+    var m = t.match(/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(오전|오후)?\s*(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+    if(!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var hh = m[5] === undefined ? 0 : +m[5], mi = m[6] === undefined ? 0 : +m[6];
+    if(m[4] === "오후" && hh < 12) hh += 12;
+    if(m[4] === "오전" && hh === 12) hh = 0;
+    var dt = new Date(y, mo - 1, d, hh, mi);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  function timeAgo(dt){
+    if(!dt) return "";
+    var now = new Date();
+    var diff = now.getTime() - dt.getTime();
+    var day = 24 * 60 * 60 * 1000;
+    if(diff < 60 * 60 * 1000) return "방금 전";
+    if(diff < day && dt.getDate() === now.getDate()) return "오늘";
+    if(diff < 2 * day) return "어제";
+    if(dt.getFullYear() === now.getFullYear()) return (dt.getMonth() + 1) + "월 " + dt.getDate() + "일";
+    return dt.getFullYear() + "." + (dt.getMonth() + 1) + "." + dt.getDate();
+  }
+
+  function load(){
+    if(loading) return;
+    loading = true;
+    var status = $("status");
+    if(!allRows.length){ status.className = "status"; status.textContent = "불러오는 중…"; }
+
+    fetch(CSV_URL + "&_=" + Date.now(), {cache: "no-store"})
+      .then(function(res){
+        if(!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then(function(text){
+        var rows = parseCSV(text);
+        if(!rows.length) throw new Error("empty");
+        var headers = rows[0].map(norm);
+        var iTs  = colIndex(headers, ["타임스탬프","timestamp"], 0);
+        var iCat = colIndex(headers, ["카테고리","category"], 1);
+        var iQ   = colIndex(headers, ["질문 내용","질문내용","질문"], 2);
+        var iA   = colIndex(headers, ["답변내용","답변 내용","답변"], 3);
+
+        var out = [], no = 0;
+        for(var r = 1; r < rows.length; r++){
+          var line = rows[r];
+          if(!line || line.length === 1 && norm(line[0]) === "") continue;
+          var q = norm(line[iQ]);
+          if(!q) continue;
+          no++;
+          var ts = parseSheetTime(line[iTs] || "");
+          var a = norm(line[iA] || "");
+          out.push({
+            no: no,
+            ts: ts,
+            tsRaw: line[iTs] || "",
+            cat: norm(line[iCat] || ""),
+            q: line[iQ] || "",
+            a: line[iA] || "",
+            answered: !!a,
+            isNew: ts ? (Date.now() - ts.getTime() < 48 * 60 * 60 * 1000) : false
+          });
+        }
+        allRows = out;
+        loading = false;
+        $("updatedAt").textContent = "업데이트 " + new Date().toTimeString().slice(0,5);
+        updateMineStatus();
+        render();
+      })
+      .catch(function(err){
+        loading = false;
+        status.className = "status error";
+        status.textContent = "질문 목록을 불러오지 못했어요. 잠시 후 아래 [새로고침]을 눌러 주세요.";
+        if(!allRows.length) $("listCount").textContent = "";
+        $("updatedAt").textContent = "";
+      });
+  }
+
+  /* ── 렌더 ────────────────────────────────────────────── */
+  function render(){
+    var list = $("list");
+    var status = $("status");
+    list.textContent = "";
+
+    var doneN = allRows.filter(function(r){ return r.answered; }).length;
+    var waitN = allRows.length - doneN;
+    $("nAll").textContent = allRows.length + "개";
+    $("nDone").textContent = doneN + "개";
+    $("nWait").textContent = waitN + "개";
+
+    var key = norm(keyword).toLowerCase();
+    var shown = allRows.filter(function(r){
+      if(filter === "done" && !r.answered) return false;
+      if(filter === "wait" && r.answered) return false;
+      if(key){
+        var hay = (r.q + " " + r.a + " " + r.cat).toLowerCase();
+        if(hay.indexOf(key) === -1) return false;
+      }
+      return true;
+    });
+
+    shown = shown.slice().sort(function(a, b){
+      var ta = a.ts ? a.ts.getTime() : 0, tb = b.ts ? b.ts.getTime() : 0;
+      if(tb !== ta) return tb - ta;
+      return b.no - a.no;
+    });
+
+    $("listCount").textContent = shown.length + "개 질문" + (allRows.length !== shown.length ? " (전체 " + allRows.length + "개)" : "");
+
+    if(!allRows.length){
+      status.className = "status";
+      status.textContent = "아직 등록된 질문이 없어요. 첫 질문을 남겨 보세요!";
+      status.hidden = false;
+      return;
+    }
+    if(!shown.length){
+      status.className = "status";
+      status.textContent = key ? "‘" + keyword + "’에 해당하는 질문이 없어요." : "해당하는 질문이 없어요.";
+      status.hidden = false;
+      return;
+    }
+    status.hidden = true;
+
+    shown.forEach(function(r){
+      var card = document.createElement("article");
+      card.className = "card";
+
+      var top = document.createElement("div");
+      top.className = "card-top";
+
+      var noEl = document.createElement("span");
+      noEl.className = "no";
+      noEl.textContent = "#" + r.no;
+      top.appendChild(noEl);
+
+      if(r.cat){
+        var catEl = document.createElement("span");
+        catEl.className = "badge cat";
+        catEl.textContent = r.cat;
+        top.appendChild(catEl);
+      }
+
+      var gap = document.createElement("span");
+      gap.className = "spacer";
+      top.appendChild(gap);
+
+      if(r.isNew){
+        var newEl = document.createElement("span");
+        newEl.className = "badge new";
+        newEl.textContent = "NEW";
+        top.appendChild(newEl);
+      }
+
+      var st = document.createElement("span");
+      st.className = "badge " + (r.answered ? "ok" : "wait");
+      st.textContent = r.answered ? "답변 완료" : "답변 대기";
+      top.appendChild(st);
+
+      card.appendChild(top);
+
+      var q = document.createElement("p");
+      q.className = "q";
+      q.textContent = r.q;
+      card.appendChild(q);
+
+      var aBox = document.createElement("div");
+      aBox.className = "a" + (r.answered ? "" : " pending");
+      var who = document.createElement("p");
+      who.className = "who";
+      who.textContent = r.answered ? "💬 수빈 강사 답변" : "답변 준비 중";
+      var ab = document.createElement("p");
+      ab.className = "body";
+      ab.textContent = r.answered ? r.a : "수빈 강사가 확인하고 있어요. 조금만 기다려 주세요.";
+      aBox.appendChild(who);
+      aBox.appendChild(ab);
+      card.appendChild(aBox);
+
+      if(r.ts){
+        var d = document.createElement("p");
+        d.className = "date";
+        d.textContent = timeAgo(r.ts);
+        card.appendChild(d);
+      }
+
+      list.appendChild(card);
+    });
+  }
+
+  /* ── 검색·필터 ───────────────────────────────────────── */
+  var searchTimer = null;
+  $("search").addEventListener("input", function(){
+    keyword = this.value;
+    $("clearSearch").hidden = !this.value;
+    clearTimeout(searchTimer);
+    var v = this.value;
+    searchTimer = setTimeout(function(){ keyword = v; render(); }, 120);
+  });
+  $("clearSearch").addEventListener("click", function(){
+    $("search").value = "";
+    keyword = "";
+    this.hidden = true;
+    render();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".filters button"), function(b){
+    b.addEventListener("click", function(){
+      filter = this.getAttribute("data-filter");
+      Array.prototype.forEach.call(document.querySelectorAll(".filters button"), function(x){
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      render();
+    });
+  });
+
+  $("refresh").addEventListener("click", function(){
+    $("status").className = "status";
+    $("status").textContent = "불러오는 중…";
+    load();
+  });
+
+  /* ── 자동 새로고침 ───────────────────────────────────── */
+  setInterval(function(){
+    if(document.visibilityState === "visible" && !document.hidden) load();
+  }, 60000);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") load();
+  });
+
+  /* ── 시작 ────────────────────────────────────────────── */
+  renderMine();
+  load();
+})();
+</script>
+</body>
+</html>
