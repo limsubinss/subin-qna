@@ -345,6 +345,8 @@
   var MAX_LEN     = 2000;
 
   var teacherMode = false;
+  var drafts     = {};   /* 질문별 임시 답변 (새로고침·필터 변경에도 보존) */
+  var lastSig    = "";
 
   var CATEGORIES = ["숙소 운영","청소·정비","요금·할인","예약·플랫폼","세무·행정","마케팅·콘텐츠","기타"];
 
@@ -619,7 +621,9 @@
         loading = false;
         $("updatedAt").textContent = "업데이트 " + new Date().toTimeString().slice(0,5);
         updateMineStatus();
-        render();
+        var sig = out.map(function(x){ return x.tsRaw + "\u0001" + x.cat + "\u0001" + x.q + "\u0001" + x.a; }).join("\u0002");
+        /* 내용이 그대로면 다시 그리지 않는다 (강사가 답변을 쓰는 중 입력이 날아가지 않도록) */
+        if(sig !== lastSig){ lastSig = sig; render(); }
         if(onDone) onDone(allRows, true);
       })
       .catch(function(err){
@@ -780,11 +784,16 @@
 
   /* ── 자동 새로고침 ───────────────────────────────────── */
   setInterval(function(){
-    if(document.visibilityState === "visible" && !document.hidden) load();
+    if(document.visibilityState === "visible" && !document.hidden && !teacherEditing()) load();
   }, 60000);
   document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState === "visible") load();
+    if(document.visibilityState === "visible" && !teacherEditing()) load();
   });
+  function teacherEditing(){
+    if(!teacherMode) return false;
+    var a = document.activeElement;
+    return !!(a && a.tagName === "TEXTAREA");
+  }
 
   /* ── 강사 모드 ─────────────────────────────────────── */
   function teacherStored(){
@@ -859,7 +868,9 @@
 
     var ta = document.createElement("textarea");
     ta.maxLength = 4000;
-    ta.value = r.a || "";
+    var dkey = norm(r.q);
+    ta.value = (drafts[dkey] !== undefined) ? drafts[dkey] : (r.a || "");
+    ta.addEventListener("input", function(){ drafts[dkey] = ta.value; });
     ta.setAttribute("placeholder", "학생에게 보일 답변을 입력하세요.");
     ta.setAttribute("aria-label", "답변 입력 #" + r.no);
     ta.id = "ta_" + r.no;
@@ -922,6 +933,7 @@
       btn.disabled = false;
       btn.textContent = label;
       if(res && res.ok === true){
+        delete drafts[norm(r.q)];
         btn.textContent = "답변 수정";
         applyLocalAnswer(r, ans, card);
         status.className = "teach-status ok";
