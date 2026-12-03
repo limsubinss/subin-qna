@@ -11,14 +11,20 @@
 </style>
 </head>
 <body>
-  <div class="phone"><iframe id="f" src="./index.html" title="숙빈 강의 익명 Q&amp;A 모바일 미리보기"></iframe></div>
+  <div class="phone"><iframe id="f" src="./index.html" title="숙빈 강의 익명 Q&A 모바일 미리보기"></iframe></div>
 <script>
   (function(){
-    var y = parseInt((location.search.match(/[?&]y=(\d+)/) || [0,0])[1], 10) || 0;
+    var q = location.search || "";
+    var y = parseInt((q.match(/[?&]y=(\d+)/) || [0,0])[1], 10) || 0;
+    var v = (q.match(/[?&]v=([\w.-]+)/) || [0,""])[1];
     var f = document.getElementById("f");
-    f.addEventListener("load", function(){
+    if(v) f.src = "./index.html?v=" + v;
+    function doScroll(){
       if(!y) return;
       try{ f.contentWindow.scrollTo(0, y); }catch(e){}
+    }
+    f.addEventListener("load", function(){
+      [50, 400, 1000, 1800, 2600, 3600].forEach(function(t){ setTimeout(doScroll, t); });
     });
   })();
 </script>
