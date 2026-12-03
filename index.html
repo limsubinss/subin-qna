@@ -179,6 +179,55 @@
   .bottom-bar button:active{background:var(--primary-press)}
   .bottom-bar.hidden{display:none}
 
+  /* 강사 모드 */
+  .teach-bar{display:flex;align-items:center;justify-content:flex-end;gap:2px;padding-top:14px;margin-bottom:-4px}
+  .teach-btn{
+    font-family:inherit;font-size:13.5px;font-weight:700;color:#5a6472;background:#fff;
+    border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-height:34px;
+    cursor:pointer;line-height:1.2;
+  }
+  .teach-btn.on{color:#0b6b3a;background:#e3f6ec;border-color:#a8e0bf}
+  .teach-exit{
+    font-family:inherit;font-size:13px;font-weight:700;color:#8a94a6;background:none;border:0;
+    padding:7px 6px;cursor:pointer;text-decoration:underline;
+  }
+  .teach-note{
+    margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#e3f6ec;border:1px solid #a8e0bf;
+    font-size:14.5px;font-weight:700;color:#0b6b3a;line-height:1.45;
+  }
+
+  /* PIN 입력 시트 */
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(16,22,34,.5);display:flex;align-items:flex-end;justify-content:center}
+  .modal[hidden]{display:none}
+  .sheet{width:100%;max-width:520px;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+  .sheet h3{margin:0 0 4px;font-size:19px;font-weight:800}
+  .sheet .sub{margin:0 0 14px;font-size:15px;color:var(--muted)}
+  .sheet input.pin{
+    width:100%;min-height:58px;font-family:inherit;font-size:26px;font-weight:800;letter-spacing:.3em;text-align:center;
+    border:1.5px solid #cbd4e1;border-radius:14px;background:#fbfcfe;color:var(--ink);
+  }
+  .sheet .err{min-height:20px;margin:8px 2px 10px;font-size:14.5px;font-weight:700;color:#a4231b}
+  .sheet .row{display:flex;gap:8px}
+  .sheet .row button{
+    flex:1;min-height:54px;border-radius:14px;font-family:inherit;font-size:17px;font-weight:800;
+    cursor:pointer;border:1.5px solid var(--line);background:#fff;color:#3a4453;
+  }
+  .sheet .row button.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+
+  /* 답변 입력 */
+  .teach-box{margin:14px 0 0;padding:14px 14px 12px;border:2px dashed #b9cbf0;border-radius:14px;background:#f6f9ff}
+  .teach-box .lbl{display:block;font-size:15px;font-weight:800;color:var(--primary);margin:0 0 8px}
+  .teach-box textarea{min-height:130px;font-size:16.5px;background:#fff}
+  .teach-box .acts{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .teach-box .acts button{
+    flex:1;min-height:54px;border:0;border-radius:12px;background:var(--primary);color:#fff;
+    font-family:inherit;font-size:17.5px;font-weight:800;cursor:pointer;
+  }
+  .teach-box .acts button:disabled{background:#9aa9c4;cursor:default}
+  .teach-status{margin:8px 2px 0;font-size:14px;font-weight:700;color:var(--muted);min-height:20px;line-height:1.45}
+  .teach-status.ok{color:var(--ok-ink)}
+  .teach-status.err{color:#a4231b}
+
   footer{margin:8px 0 24px;text-align:center;font-size:14px;color:#8a94a6;line-height:1.6}
   details.help{margin:18px 0 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
   details.help summary{font-size:16px;font-weight:700;cursor:pointer}
@@ -189,9 +238,14 @@
 <div class="wrap">
 
   <header>
+    <div class="teach-bar">
+      <button class="teach-btn" id="teacherBtn" type="button">🔑 강사</button>
+      <button class="teach-exit" id="teacherExit" type="button" hidden>나가기</button>
+    </div>
     <span class="kicker">숙빈 강의 · 수강생 전용</span>
     <h1>숙빈 강의 익명 Q&amp;A</h1>
     <p class="lead">로그인 없이 익명으로 질문하세요.<br>수빈 강사의 답변을 여기에서 바로 볼 수 있어요.</p>
+    <p class="teach-note" id="teacherNote" hidden>강사 모드 ON · 아래 [답변 대기]를 눌러 남은 질문에 답하면 됩니다.</p>
     <button class="btn-ask" id="askTop" type="button">✍️ 익명으로 질문 남기기</button>
   </header>
 
@@ -257,6 +311,19 @@
   <footer>숙빈 강의 익명 Q&amp;A · 익명으로 등록되며, 답변은 이 페이지에 공개됩니다.</footer>
 </div>
 
+<div class="modal" id="pinModal" hidden role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="sheet">
+    <h3 id="pinTitle">🔑 강사 모드</h3>
+    <p class="sub">비밀번호 4자리를 입력해 주세요.</p>
+    <input class="pin" id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="••••" aria-label="강사 비밀번호 4자리">
+    <p class="err" id="pinErr" role="alert"></p>
+    <div class="row">
+      <button type="button" id="pinCancel">취소</button>
+      <button type="button" class="primary" id="pinOk">확인</button>
+    </div>
+  </div>
+</div>
+
 <div class="bottom-bar" id="bottomBar">
   <div class="inner"><button type="button" id="askBottom">✍️ 익명으로 질문 남기기</button></div>
 </div>
@@ -271,8 +338,13 @@
   var ENTRY_Q     = "entry.2069244654";
   var SHEET_ID    = "1uo5iac4qmv7LrOOTwHv8dee8JoqApIRa9yTbaMEcPYg";
   var CSV_URL     = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv";
+  var API_URL     = "https://script.google.com/macros/s/AKfycbyzG2_DW1bu_I1fqNninud6bDa3Mogh_6hv2IpAwxL9ylaIFdsAAIed-Cpe7JZw3iXV/exec";
   var STORE_KEY   = "subin_qna_mine_v1";
+  var TEACHER_KEY = "subin_qna_teacher_v1";
+  var PIN_CODE    = "0513";
   var MAX_LEN     = 2000;
+
+  var teacherMode = false;
 
   var CATEGORIES = ["숙소 운영","청소·정비","요금·할인","예약·플랫폼","세무·행정","마케팅·콘텐츠","기타"];
 
@@ -499,8 +571,11 @@
     return dt.getFullYear() + "." + (dt.getMonth() + 1) + "." + dt.getDate();
   }
 
-  function load(){
-    if(loading) return;
+  function load(onDone){
+    if(loading){
+      if(onDone) setTimeout(function(){ load(onDone); }, 900);
+      return;
+    }
     loading = true;
     var status = $("status");
     if(!allRows.length){ status.className = "status"; status.textContent = "불러오는 중…"; }
@@ -530,6 +605,7 @@
           var a = norm(line[iA] || "");
           out.push({
             no: no,
+            sheetRow: r + 1,
             ts: ts,
             tsRaw: line[iTs] || "",
             cat: norm(line[iCat] || ""),
@@ -544,6 +620,7 @@
         $("updatedAt").textContent = "업데이트 " + new Date().toTimeString().slice(0,5);
         updateMineStatus();
         render();
+        if(onDone) onDone(allRows, true);
       })
       .catch(function(err){
         loading = false;
@@ -551,6 +628,7 @@
         status.textContent = "질문 목록을 불러오지 못했어요. 잠시 후 아래 [새로고침]을 눌러 주세요.";
         if(!allRows.length) $("listCount").textContent = "";
         $("updatedAt").textContent = "";
+        if(onDone) onDone(null, false);
       });
   }
 
@@ -653,6 +731,10 @@
       aBox.appendChild(ab);
       card.appendChild(aBox);
 
+      if(teacherMode){
+        card.appendChild(buildTeacherBox(r, card));
+      }
+
       if(r.ts){
         var d = document.createElement("p");
         d.className = "date";
@@ -704,7 +786,210 @@
     if(document.visibilityState === "visible") load();
   });
 
+  /* ── 강사 모드 ─────────────────────────────────────── */
+  function teacherStored(){
+    try { return localStorage.getItem(TEACHER_KEY) === "1"; } catch(err){ return false; }
+  }
+  function setTeacher(on){
+    teacherMode = !!on;
+    try {
+      if(teacherMode) localStorage.setItem(TEACHER_KEY, "1");
+      else localStorage.removeItem(TEACHER_KEY);
+    } catch(err){}
+    updateTeacherUI();
+    render();
+  }
+  function updateTeacherUI(){
+    var b = $("teacherBtn");
+    if(teacherMode){
+      b.textContent = "🔑 강사 모드 ON";
+      b.classList.add("on");
+      $("teacherExit").hidden = false;
+      $("teacherNote").hidden = false;
+    } else {
+      b.textContent = "🔑 강사";
+      b.classList.remove("on");
+      $("teacherExit").hidden = true;
+      $("teacherNote").hidden = true;
+    }
+  }
+  function openPin(){
+    $("pinInput").value = "";
+    $("pinErr").textContent = "";
+    $("pinModal").hidden = false;
+    setTimeout(function(){ try { $("pinInput").focus(); } catch(err){} }, 80);
+  }
+  function closePin(){ $("pinModal").hidden = true; }
+
+  $("teacherBtn").addEventListener("click", function(){
+    if(teacherMode) return;   /* 이미 켜져 있으면 라벨 역할 */
+    openPin();
+  });
+  $("teacherExit").addEventListener("click", function(){ setTeacher(false); });
+  $("pinCancel").addEventListener("click", closePin);
+  $("pinModal").addEventListener("click", function(e){ if(e.target === this) closePin(); });
+  $("pinOk").addEventListener("click", function(){
+    var v = String($("pinInput").value || "").replace(/\D/g, "");
+    if(v === PIN_CODE){
+      closePin();
+      setTeacher(true);
+    } else {
+      $("pinErr").textContent = "비밀번호가 맞지 않아요. 다시 입력해 주세요.";
+      $("pinInput").value = "";
+      try { $("pinInput").focus(); } catch(err){}
+    }
+  });
+  $("pinInput").addEventListener("input", function(){
+    this.value = String(this.value || "").replace(/\D/g, "").slice(0, 4);
+    $("pinErr").textContent = "";
+    if(this.value.length === 4) $("pinOk").click();
+  });
+  $("pinInput").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); $("pinOk").click(); }
+  });
+
+  /* 질문 카드의 강사 답변 입력부 */
+  function buildTeacherBox(r, card){
+    var box = document.createElement("div");
+    box.className = "teach-box";
+
+    var lbl = document.createElement("label");
+    lbl.className = "lbl";
+    lbl.textContent = r.answered ? "✏️ 답변 수정" : "✏️ 답변 작성";
+
+    var ta = document.createElement("textarea");
+    ta.maxLength = 4000;
+    ta.value = r.a || "";
+    ta.setAttribute("placeholder", "학생에게 보일 답변을 입력하세요.");
+    ta.setAttribute("aria-label", "답변 입력 #" + r.no);
+    ta.id = "ta_" + r.no;
+    lbl.setAttribute("for", ta.id);
+
+    var acts = document.createElement("div");
+    acts.className = "acts";
+    var save = document.createElement("button");
+    save.type = "button";
+    save.textContent = r.answered ? "답변 수정" : "답변 저장";
+    acts.appendChild(save);
+
+    var status = document.createElement("div");
+    status.className = "teach-status";
+
+    save.addEventListener("click", function(){ submitAnswer(r, ta.value, save, status, card); });
+
+    box.appendChild(lbl);
+    box.appendChild(ta);
+    box.appendChild(acts);
+    box.appendChild(status);
+    return box;
+  }
+
+  function sendAnswer(body){
+    var headers = { "Content-Type": "text/plain;charset=utf-8" };
+    return fetch(API_URL, { method: "POST", headers: headers, body: body, redirect: "follow", mode: "cors" })
+      .then(function(res){ return res.text(); })
+      .then(function(t){ try { return JSON.parse(t); } catch(e){ return null; } })
+      .catch(function(){
+        /* CORS로 응답을 읽을 수 없을 때: 전송은 그대로 보내고 시트로 확인한다. */
+        return fetch(API_URL, { method: "POST", mode: "no-cors", headers: headers, body: body })
+          .then(function(){ return null; })
+          .catch(function(){ return null; });
+      });
+  }
+
+  function submitAnswer(r, text, btn, status, card){
+    var ans = String(text == null ? "" : text);
+    if(!ans.trim()){
+      status.className = "teach-status err";
+      status.textContent = "답변 내용을 입력해 주세요.";
+      return;
+    }
+    var label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "저장 중…";
+    status.className = "teach-status";
+    status.textContent = "시트에 저장하는 중…";
+
+    var payload = JSON.stringify({
+      pin: PIN_CODE,
+      row: r.sheetRow || 0,
+      question: r.q,
+      ts: r.ts ? r.ts.toISOString() : "",
+      answer: ans
+    });
+
+    sendAnswer(payload).then(function(res){
+      btn.disabled = false;
+      btn.textContent = label;
+      if(res && res.ok === true){
+        btn.textContent = "답변 수정";
+        applyLocalAnswer(r, ans, card);
+        status.className = "teach-status ok";
+        status.textContent = "✅ 저장 완료" + (res.row ? " (시트 " + res.row + "행)" : "") + " · 반영 확인 중…";
+        confirmSaved(r.q, ans, status, 0);
+      } else if(res && res.ok === false){
+        status.className = "teach-status err";
+        status.textContent = (res.error === "invalid_pin")
+          ? "비밀번호가 맞지 않아 저장하지 못했어요. 강사 모드를 다시 켜 주세요."
+          : "저장하지 못했어요 (" + (res.error || "오류") + "). 잠시 후 다시 시도해 주세요.";
+      } else {
+        btn.textContent = "답변 수정";
+        applyLocalAnswer(r, ans, card);
+        status.className = "teach-status";
+        status.textContent = "전송했어요 · 시트 반영 확인 중…";
+        confirmSaved(r.q, ans, status, 0);
+      }
+    });
+  }
+
+  function applyLocalAnswer(r, ans, card){
+    r.a = ans;
+    r.answered = true;
+    if(!card) return;
+    var st = card.querySelector(".card-top .badge.ok, .card-top .badge.wait");
+    if(st){ st.className = "badge ok"; st.textContent = "답변 완료"; }
+    var abox = card.querySelector(".a");
+    if(abox){
+      abox.classList.remove("pending");
+      var who = abox.querySelector(".who");
+      var body = abox.querySelector(".body");
+      if(who) who.textContent = "💬 수빈 강사 답변";
+      if(body) body.textContent = ans;
+    }
+  }
+
+  function confirmSaved(qText, ans, status, tries){
+    setTimeout(function(){
+      load(function(rows){
+        if(!rows){
+          status.className = "teach-status";
+          status.textContent = "저장은 됐어요. 목록을 다시 불러오지 못했어요. 잠시 후 [새로고침]을 눌러 주세요.";
+          return;
+        }
+        var want = norm(qText), got = null;
+        for(var i = 0; i < rows.length; i++){
+          if(norm(rows[i].q) === want){ got = rows[i]; break; }
+        }
+        if(got && norm(got.a) === norm(ans)){
+          status.className = "teach-status ok";
+          status.textContent = "✅ 시트에 저장됐어요. 학생 화면에도 바로 보여요.";
+          return;
+        }
+        if(tries < 3){
+          status.className = "teach-status";
+          status.textContent = "시트 반영 확인 중… (" + (tries + 1) + "/4)";
+          confirmSaved(qText, ans, status, tries + 1);
+        } else {
+          status.className = "teach-status";
+          status.textContent = "전송은 끝났어요. 시트 반영이 조금 늦어질 수 있어요. 잠시 후 새로고침해 확인해 주세요.";
+        }
+      });
+    }, tries === 0 ? 1200 : 4500);
+  }
+
   /* ── 시작 ────────────────────────────────────────────── */
+  teacherMode = teacherStored();
+  updateTeacherUI();
   renderMine();
   load();
 })();
