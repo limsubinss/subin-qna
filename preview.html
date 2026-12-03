@@ -11,6 +11,16 @@
 </style>
 </head>
 <body>
-  <div class="phone"><iframe src="./index.html" title="숙빈 강의 익명 Q&amp;A 모바일 미리보기"></iframe></div>
+  <div class="phone"><iframe id="f" src="./index.html" title="숙빈 강의 익명 Q&amp;A 모바일 미리보기"></iframe></div>
+<script>
+  (function(){
+    var y = parseInt((location.search.match(/[?&]y=(\d+)/) || [0,0])[1], 10) || 0;
+    var f = document.getElementById("f");
+    f.addEventListener("load", function(){
+      if(!y) return;
+      try{ f.contentWindow.scrollTo(0, y); }catch(e){}
+    });
+  })();
+</script>
 </body>
 </html>

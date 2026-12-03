@@ -491,8 +491,9 @@
     var now = new Date();
     var diff = now.getTime() - dt.getTime();
     var day = 24 * 60 * 60 * 1000;
-    if(diff < 60 * 60 * 1000) return "방금 전";
-    if(diff < day && dt.getDate() === now.getDate()) return "오늘";
+    if(diff < 5 * 60 * 1000) return "방금 전";
+    if(diff < 60 * 60 * 1000) return Math.floor(diff / 60000) + "분 전";
+    if(diff < day && dt.getDate() === now.getDate()) return Math.floor(diff / 3600000) + "시간 전";
     if(diff < 2 * day) return "어제";
     if(dt.getFullYear() === now.getFullYear()) return (dt.getMonth() + 1) + "월 " + dt.getDate() + "일";
     return dt.getFullYear() + "." + (dt.getMonth() + 1) + "." + dt.getDate();
