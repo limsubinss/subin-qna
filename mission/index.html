@@ -138,7 +138,8 @@
     -webkit-appearance:none;
     appearance:none;
   }
-  input[type=text]::placeholder{font-weight:500;color:#b5bcc4}
+  input[type=text]::placeholder{font-weight:500;color:#b8bfc7}
+  .triple input[type=text]::placeholder{font-size:13.5px;letter-spacing:-.02em}
   input[type=text]:focus{
     outline:none;
     border-color:var(--accent-2);
@@ -413,15 +414,15 @@
           <label>규모</label>
           <div class="triple">
             <div class="unit-wrap">
-              <input type="text" id="areaPyeong" data-f inputmode="decimal" placeholder="18" class="has-unit">
+              <input type="text" id="areaPyeong" data-f inputmode="decimal" placeholder="예: 18" class="has-unit">
               <span class="unit">평</span>
             </div>
             <div class="unit-wrap">
-              <input type="text" id="rooms" data-f inputmode="numeric" placeholder="2" class="has-unit">
+              <input type="text" id="rooms" data-f inputmode="numeric" placeholder="예: 2" class="has-unit">
               <span class="unit">방</span>
             </div>
             <div class="unit-wrap">
-              <input type="text" id="baths" data-f inputmode="numeric" placeholder="1" class="has-unit">
+              <input type="text" id="baths" data-f inputmode="numeric" placeholder="예: 1" class="has-unit">
               <span class="unit">욕실</span>
             </div>
           </div>
