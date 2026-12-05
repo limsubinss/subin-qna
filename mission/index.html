@@ -1055,11 +1055,11 @@
     // table
     var cols = [
       { w: 86, head: '예약률', align: 'center' },
-      { w: 196, head: '주말·평일 구성', align: 'center' },
-      { w: 142, head: '월 매출', align: 'right' },
-      { w: 142, head: '월 비용', align: 'right' },
-      { w: 152, head: '월 순수익', align: 'right', strong: true },
-      { w: IW - 718, head: '원금회수기간', align: 'right' }
+      { w: 230, head: '주말·평일 구성', align: 'center' },
+      { w: 132, head: '월 매출', align: 'right' },
+      { w: 132, head: '월 비용', align: 'right' },
+      { w: 150, head: '월 순수익', align: 'right', strong: true },
+      { w: IW - 730, head: '원금회수기간', align: 'right' }
     ];
     var rowH = ROW_H, headH = HEAD_H;
 
@@ -1068,9 +1068,9 @@
     rr(ctx, IX, y, IW, headH, 12);
     ctx.fill();
     // profit header tint
-    var px = IX + 86 + 196 + 142 + 142;
+    var px = IX + 86 + 230 + 132 + 132;
     ctx.fillStyle = '#e9f3ef';
-    ctx.fillRect(px, y, 152, headH);
+    ctx.fillRect(px, y, 150, headH);
 
     ctx.fillStyle = '#3d4b57';
     ctx.font = '700 19px ' + FONT_STACK;
@@ -1098,7 +1098,7 @@
       ctx.fillRect(IX, ry, IW, rowH);
       // profit cell tint
       ctx.fillStyle = '#f5faf8';
-      ctx.fillRect(px, ry, 152, rowH);
+      ctx.fillRect(px, ry, 150, rowH);
 
       // separator
       ctx.strokeStyle = '#ece6da';
@@ -1122,10 +1122,10 @@
         if (cell.mix) {
           var l1 = '주말 ' + fmt(sp.weekend) + '박 + 평일 ' + fmt(sp.weekday) + '박';
           var l2 = '평일 가동률 ' + fmt(weekdayRate(c.days)) + '%';
-          ctx.font = '800 18px ' + FONT_STACK;
+          ctx.font = '800 17px ' + FONT_STACK;
           ctx.fillStyle = '#2c3a46';
           ctx.fillText(l1, cxx + (cols[ci].w - ctx.measureText(l1).width) / 2, ry + rowH / 2 - 13);
-          ctx.font = '700 16px ' + FONT_STACK;
+          ctx.font = '600 15px ' + FONT_STACK;
           ctx.fillStyle = '#1f5c50';
           ctx.fillText(l2, cxx + (cols[ci].w - ctx.measureText(l2).width) / 2, ry + rowH / 2 + 13);
           cxx += cols[ci].w;
