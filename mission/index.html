@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5c50">
+<title>이번 주 미션 · 매물 수익성 계산</title>
+<meta name="description" content="숙빈 2기 수강생 미션 · 매물 수익성 계산 (결과표 이미지 저장)">
+<style>
+  :root{
+    --bg:#f2eee6;
+    --card:#fffdf9;
+    --line:#e5dfd2;
+    --line-soft:#efeae0;
+    --ink:#22303c;
+    --ink-soft:#5f6c78;
+    --ink-faint:#8b97a2;
+    --accent:#1f5c50;
+    --accent-2:#2c7a6a;
+    --accent-tint:#e9f3ef;
+    --manual:#eef4ff;
+    --manual-line:#b9cdf0;
+    --neg:#b23b2e;
+    --pos:#1f5c50;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic','Segoe UI',Roboto,sans-serif;
+    font-size:17px;
+    line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:linear-gradient(160deg,#215f53 0%,#1b4f46 100%);
+    color:#fff;
+    border-radius:var(--radius);
+    padding:22px 20px 20px;
+    box-shadow:0 10px 24px -14px rgba(27,60,54,.55);
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:13.5px;
+    font-weight:700;
+    letter-spacing:.04em;
+    color:#cfe6de;
+    background:rgba(255,255,255,.12);
+    border-radius:999px;
+    padding:4px 11px;
+    margin:0 0 10px;
+  }
+  .hero h1{
+    margin:0 0 6px;
+    font-size:24px;
+    line-height:1.32;
+    font-weight:800;
+    letter-spacing:-.02em;
+  }
+  .hero .sub{
+    margin:0 0 16px;
+    font-size:15px;
+    color:#d8e8e3;
+  }
+  .meta{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .meta-row{display:flex;align-items:baseline;gap:10px;font-size:16px}
+  .meta-row .k{
+    flex:0 0 auto;
+    font-size:13px;font-weight:700;color:#bfdcd4;
+    background:rgba(255,255,255,.12);
+    border-radius:8px;padding:2px 8px;
+  }
+  .meta-row .v{font-weight:700;color:#fff}
+  .notice{
+    margin:0;
+    font-size:14.5px;
+    line-height:1.55;
+    color:#eaf4f1;
+    background:rgba(255,255,255,.1);
+    border-radius:12px;
+    padding:11px 13px;
+  }
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 16px 20px;
+    margin-top:14px;
+    box-shadow:0 1px 2px rgba(34,48,60,.04);
+  }
+  .card > h2{
+    display:flex;align-items:center;gap:9px;
+    margin:0 0 4px;
+    font-size:20px;
+    font-weight:800;
+    letter-spacing:-.01em;
+  }
+  .card > h2 .num{
+    flex:0 0 auto;
+    width:26px;height:26px;border-radius:50%;
+    background:var(--accent);color:#fff;
+    font-size:15px;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .card > h2 .unit{font-size:15px;font-weight:600;color:var(--ink-soft)}
+  .card > h2 small{font-size:14px;font-weight:600;color:var(--ink-faint);margin-left:2px}
+  .card .lead{margin:2px 0 14px;font-size:14.5px;color:var(--ink-soft);padding-left:35px}
+
+  /* ---------- fields ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+  .field{min-width:0}
+  .field.wide{grid-column:1 / -1}
+  .field > label{
+    display:block;
+    font-size:15px;font-weight:700;
+    color:#2c3a46;
+    margin-bottom:6px;
+  }
+  .unit-wrap{position:relative;display:flex;align-items:center}
+  input[type=text]{
+    width:100%;
+    font-family:inherit;
+    font-size:18px;
+    font-weight:600;
+    color:var(--ink);
+    background:#fffefb;
+    border:1.6px solid #dad3c5;
+    border-radius:12px;
+    padding:12px 13px;
+    min-height:50px;
+    -webkit-appearance:none;
+    appearance:none;
+  }
+  input[type=text]::placeholder{font-weight:500;color:#b5bcc4}
+  input[type=text]:focus{
+    outline:none;
+    border-color:var(--accent-2);
+    background:#fff;
+    box-shadow:0 0 0 3px rgba(44,122,106,.14);
+  }
+  input.has-unit{padding-right:52px;text-align:right}
+  .unit-wrap > .unit{
+    position:absolute;right:12px;
+    font-size:14.5px;font-weight:700;color:var(--ink-soft);
+    pointer-events:none;
+  }
+  .desc{margin:5px 0 0;font-size:13px;line-height:1.45;color:var(--ink-faint)}
+  .triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .triple input.has-unit{padding-right:34px;font-size:17px}
+  .triple .unit-wrap > .unit{right:9px;font-size:13.5px}
+  .warn{
+    display:none;
+    margin:6px 0 0;font-size:13px;font-weight:700;color:#a2581f;
+    background:#fdf3e3;border:1px solid #f0dcB9;border-radius:9px;padding:6px 9px;
+  }
+  .warn.show{display:block}
+
+  .subhead{
+    display:flex;align-items:center;gap:8px;
+    margin:22px 0 12px;
+    padding-top:18px;
+    border-top:1px dashed var(--line);
+    font-size:15.5px;font-weight:800;color:var(--accent);
+  }
+  .subhead .tag{
+    font-size:12.5px;font-weight:700;color:#fff;background:var(--accent-2);
+    border-radius:999px;padding:2px 8px;letter-spacing:.02em;
+  }
+
+  /* ---------- table ---------- */
+  .scroll-hint{
+    display:none;
+    margin:0 0 8px;
+    font-size:13.5px;font-weight:700;color:#2c7a6a;
+    background:#eef5f1;border:1px solid #d9e8e2;border-radius:10px;
+    padding:8px 11px;
+  }
+  .scroll-hint.show{display:block}
+  .table-scroll{
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    background:#fff;
+  }
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:600px}
+  thead th{
+    background:#f5f2ea;
+    color:#3a4a56;
+    font-size:14px;
+    font-weight:800;
+    line-height:1.25;
+    padding:11px 6px;
+    text-align:center;
+    border-bottom:1.6px solid var(--line);
+    white-space:nowrap;
+  }
+  thead th:first-child{position:sticky;left:0;z-index:3;border-right:1px solid var(--line)}
+  thead th.profit{color:var(--accent);background:#eaf3ef}
+  tbody th.rate{
+    position:sticky;left:0;z-index:2;
+    background:#fffdf9;
+    font-size:17px;font-weight:800;color:var(--ink);
+    text-align:center;
+    padding:6px 8px;
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line-soft);
+    white-space:nowrap;
+  }
+  tbody td{
+    padding:5px 5px;
+    border-bottom:1px solid var(--line-soft);
+    background:#fffdf9;
+  }
+  tbody td.pcell{background:#f5faf8}
+  tbody tr:last-child th, tbody tr:last-child td{border-bottom:none}
+  td input{
+    width:100%;
+    min-width:66px;
+    font-family:inherit;
+    font-size:17px;
+    font-weight:700;
+    color:var(--ink);
+    text-align:right;
+    background:transparent;
+    border:1.4px solid transparent;
+    border-radius:9px;
+    padding:9px 7px;
+    min-height:44px;
+    -webkit-appearance:none;appearance:none;
+  }
+  td input:hover{border-color:#e3ddd0;background:#fffefb}
+  td input:focus{
+    outline:none;
+    border-color:var(--accent-2);
+    background:#fff;
+    box-shadow:0 0 0 3px rgba(44,122,106,.13);
+    text-align:right;
+  }
+  td input.manual{border-color:var(--manual-line);background:var(--manual)}
+  td input.auto{border-color:transparent}
+  td input.pos{color:var(--pos)}
+  td input.neg{color:var(--neg)}
+  td input.days{text-align:center;font-weight:700;color:#3d4b57}
+
+  .legend{
+    margin:10px 0 0;
+    font-size:13px;
+    line-height:1.55;
+    color:var(--ink-soft);
+  }
+  .legend b{color:var(--accent)}
+  .legend .swatch{
+    display:inline-block;width:11px;height:11px;border-radius:3px;
+    background:var(--manual);border:1px solid var(--manual-line);
+    vertical-align:-1px;margin-right:3px;
+  }
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .mini{
+    font-family:inherit;
+    font-size:14px;font-weight:700;
+    color:var(--accent);
+    background:#fff;
+    border:1.5px solid #cfe0da;
+    border-radius:999px;
+    padding:9px 14px;
+    cursor:pointer;
+  }
+  .mini:active{transform:translateY(1px)}
+
+  /* ---------- formula ---------- */
+  .formula{
+    margin-top:14px;
+    background:#f7f4ec;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:13px 14px;
+  }
+  .formula h3{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--accent);letter-spacing:.01em}
+  .formula ul{margin:0;padding-left:0;list-style:none}
+  .formula li{
+    font-size:14.5px;line-height:1.6;color:#3d4b57;
+    padding:2px 0;
+  }
+  .formula li b{color:var(--ink)}
+  .formula .assume{
+    margin-top:9px;padding-top:9px;border-top:1px dashed #ddd5c4;
+    font-size:14px;line-height:1.6;color:#4b5a66;
+  }
+  .formula .assume b{color:var(--accent)}
+
+  /* ---------- save ---------- */
+  .save-btn{
+    display:block;width:100%;
+    font-family:inherit;
+    font-size:20px;font-weight:800;
+    color:#fff;
+    background:linear-gradient(160deg,#2c7a6a,#1f5c50);
+    border:none;border-radius:16px;
+    padding:19px 16px;
+    margin-top:6px;
+    cursor:pointer;
+    box-shadow:0 8px 18px -10px rgba(31,92,80,.7);
+  }
+  .save-btn:active{transform:translateY(1px)}
+  .save-btn:disabled{opacity:.6}
+  .save-hint{margin:11px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-soft)}
+  .save-hint b{color:var(--accent)}
+
+  /* ---------- modal ---------- */
+  .modal[hidden]{display:none}
+  .modal{
+    position:fixed;inset:0;z-index:99;
+    background:rgba(20,32,28,.62);
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:12px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .modal-inner{
+    width:100%;max-width:560px;
+    background:#fffdf9;
+    border-radius:18px;
+    padding:14px 14px 16px;
+    margin:auto;
+  }
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .modal-head h3{margin:0;font-size:18px;font-weight:800}
+  .modal-head button{
+    font-family:inherit;font-size:16px;font-weight:700;
+    color:#5f6c78;background:#f2eee6;border:none;border-radius:10px;
+    width:38px;height:38px;cursor:pointer;
+  }
+  .modal-guide{
+    margin:0 0 10px;font-size:14px;line-height:1.55;color:#3d4b57;
+    background:#eef5f1;border:1px solid #d3e6de;border-radius:11px;padding:10px 11px;
+  }
+  .modal-guide b{color:var(--accent)}
+  .modal-imgwrap{
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;
+  }
+  .modal-imgwrap img{display:block;width:100%;height:auto;-webkit-touch-callout:default}
+  .modal-foot{display:flex;gap:8px;margin-top:11px}
+  .link-btn{
+    flex:1;text-align:center;text-decoration:none;
+    font-size:15px;font-weight:700;color:var(--accent);
+    background:#fff;border:1.5px solid #cfe0da;border-radius:12px;
+    padding:12px 10px;
+  }
+  .foot-note{margin:16px 0 0;text-align:center;font-size:12.5px;color:#9aa3ab;line-height:1.6}
+  @media (max-width:420px){
+    .grid{grid-template-columns:1fr}
+    .triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .hero h1{font-size:21px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">숙빈 2기 · 수강생 미션</p>
+    <h1>이번 주 미션 · 매물 수익성 계산</h1>
+    <p class="sub">마음에 드는 매물 1곳을 골라 빈칸만 채워 보세요.</p>
+    <div class="meta">
+      <div class="meta-row"><span class="k">마감</span><span class="v">12월 16일(수)까지 제출</span></div>
+      <div class="meta-row"><span class="k">제출 방법</span><span class="v">캐치리얼 → 미션제출</span></div>
+    </div>
+    <p class="notice">💡 1박 요금·예약률은 「부산서울 경쟁숙소 시세조사」 엑셀에서 비슷한 숙소를 찾아 참고하세요.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2><span class="num">0</span>작성자 <small>(선택)</small></h2>
+      <div class="grid" style="grid-template-columns:1fr">
+        <div class="field">
+          <label for="studentName">이름 또는 닉네임</label>
+          <input type="text" id="studentName" data-f placeholder="예: 임수빈" autocomplete="name">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">1</span>매물 정보</h2>
+      <p class="lead">숫자는 단위에 맞춰 적어 주세요. (금액은 모두 <b>만원</b> 단위)</p>
+
+      <div class="grid">
+        <div class="field">
+          <label for="region">지역</label>
+          <input type="text" id="region" data-f placeholder="예: 부산 서면">
+        </div>
+        <div class="field">
+          <label for="bizType">업종</label>
+          <input type="text" id="bizType" data-f placeholder="예: 공유숙박">
+        </div>
+
+        <div class="field">
+          <label for="capacity">최대 인원</label>
+          <div class="unit-wrap">
+            <input type="text" id="capacity" data-f inputmode="numeric" placeholder="예: 4" class="has-unit">
+            <span class="unit">인</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>규모</label>
+          <div class="triple">
+            <div class="unit-wrap">
+              <input type="text" id="areaPyeong" data-f inputmode="decimal" placeholder="18" class="has-unit">
+              <span class="unit">평</span>
+            </div>
+            <div class="unit-wrap">
+              <input type="text" id="rooms" data-f inputmode="numeric" placeholder="2" class="has-unit">
+              <span class="unit">방</span>
+            </div>
+            <div class="unit-wrap">
+              <input type="text" id="baths" data-f inputmode="numeric" placeholder="1" class="has-unit">
+              <span class="unit">욕실</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="deposit">보증금</label>
+          <div class="unit-wrap">
+            <input type="text" id="deposit" data-f inputmode="decimal" placeholder="예: 3000" class="has-unit">
+            <span class="unit">만원</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="monthlyRent">월세</label>
+          <div class="unit-wrap">
+            <input type="text" id="monthlyRent" data-f inputmode="decimal" placeholder="예: 120" class="has-unit">
+            <span class="unit">만원</span>
+          </div>
+        </div>
+
+        <div class="field wide">
+          <label for="initialInvest">초기 투자금</label>
+          <div class="unit-wrap">
+            <input type="text" id="initialInvest" data-f inputmode="decimal" placeholder="예: 2500" class="has-unit">
+            <span class="unit">만원</span>
+          </div>
+          <p class="desc">권리금 + 인테리어 + 집기 (보증금은 돌려받으므로 넣지 않습니다)</p>
+        </div>
+
+        <div class="field">
+          <label for="nightly">1박 요금</label>
+          <div class="unit-wrap">
+            <input type="text" id="nightly" data-f inputmode="decimal" placeholder="예: 18" class="has-unit">
+            <span class="unit">만원</span>
+          </div>
+          <p class="desc">비슷한 숙소의 평균 1박 요금</p>
+        </div>
+
+        <div class="field">
+          <label for="monthlyFixed">월 고정비</label>
+          <div class="unit-wrap">
+            <input type="text" id="monthlyFixed" data-f inputmode="decimal" placeholder="예: 180" class="has-unit">
+            <span class="unit">만원</span>
+          </div>
+          <p class="desc">월세 + 관리비·공과금·인터넷</p>
+          <p class="warn" id="fixedWarn">월 고정비가 월세보다 작아요. 월 고정비에는 월세가 포함됩니다.</p>
+        </div>
+      </div>
+
+      <div class="subhead"><span class="tag">선택</span>비용 자동 계산</div>
+      <div class="grid">
+        <div class="field">
+          <label for="cleanPerNight">1박당 청소·소모품비</label>
+          <div class="unit-wrap">
+            <input type="text" id="cleanPerNight" data-f inputmode="decimal" placeholder="예: 4" class="has-unit">
+            <span class="unit">만원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="feeRate">플랫폼 수수료율</label>
+          <div class="unit-wrap">
+            <input type="text" id="feeRate" data-f inputmode="decimal" placeholder="예: 10" class="has-unit">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+      <p class="desc" style="margin-top:10px">입력하면 아래 표의 <b>월 비용</b>이 자동으로 계산됩니다. 비워 두어도 되고, 표에서 직접 고칠 수도 있습니다.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span>예약률별 계산 <span class="unit">(만원)</span></h2>
+      <p class="lead" id="emptyHint">1박 요금과 월 고정비를 입력하면 자동으로 계산됩니다.</p>
+
+      <p class="scroll-hint" id="scrollHint">← 표를 좌우로 밀면 「월 순수익 · 원금회수기간」까지 보여요</p>
+
+      <div class="table-scroll">
+        <table id="calcTable">
+          <thead>
+            <tr>
+              <th>예약률</th>
+              <th>월 예약일수(일)</th>
+              <th>월 매출</th>
+              <th>월 비용</th>
+              <th class="profit">월 순수익</th>
+              <th>원금회수기간(개월)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+
+      <p class="legend">
+        <span class="swatch"></span>파란 칸은 직접 고친 값입니다. 칸을 비우면 다시 자동 계산으로 돌아갑니다.<br>
+        숫자 뒤 <b>만원</b> 단위이며, <b>원금회수기간</b>은 초기 투자금 ÷ 월 순수익입니다.
+      </p>
+
+      <div class="tools">
+        <button type="button" class="mini" id="resetOverrides">↺ 자동 계산으로 되돌리기</button>
+        <button type="button" class="mini" id="resetAll">전체 지우기</button>
+      </div>
+
+      <div class="formula">
+        <h3>계산식</h3>
+        <ul>
+          <li><b>월 매출</b> = 1박 요금 × 월 예약일수</li>
+          <li><b>월 비용</b> = 월 고정비 + 청소·소모품(예약일수만큼) + 플랫폼 수수료</li>
+          <li><b>월 순수익</b> = 월 매출 − 월 비용</li>
+          <li><b>원금회수기간</b> = 초기 투자금 ÷ 월 순수익 <span style="color:#8b97a2">(보증금은 돌려받으므로 제외)</span></li>
+        </ul>
+        <p class="assume"><b>계산 가정</b> 주말(금·토)은 매주 꽉 찬다고 가정하세요.<br>예) 60% = 18일 → 주말 8일 + 평일 10일</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span>이미지로 저장</h2>
+      <p class="lead">결과표를 그림 파일로 저장해 캐치리얼 미션제출에 올려 주세요.</p>
+      <button type="button" class="save-btn" id="saveBtn">이미지로 저장하기</button>
+      <p class="save-hint">
+        버튼을 누르면 <b>PNG 파일 다운로드</b>와 함께 <b>미리보기</b>가 열립니다.<br>
+        카카오톡 안에서 다운로드가 안 되면, 미리보기 이미지를 <b>1~2초간 길게 눌러</b> 「이미지 저장」을 선택하세요.
+      </p>
+    </section>
+  </main>
+
+  <p class="foot-note">숙빈 2기 · 캐치리얼 미션 · 매물 수익성 계산</p>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-inner">
+    <div class="modal-head">
+      <h3 id="modalTitle">결과표 이미지가 만들어졌어요</h3>
+      <button type="button" id="closeModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-guide">
+      저장이 안 되면 <b>아래 이미지를 1~2초간 길게 눌러</b> 「이미지 저장」을 선택하세요.<br>
+      카카오톡 인앱브라우저·인스타그램 안에서도 이렇게 저장할 수 있어요.
+    </p>
+    <div class="modal-imgwrap"><img id="resultImg" alt="매물 수익성 계산 결과표"></div>
+    <div class="modal-foot">
+      <a id="downloadAgain" class="link-btn" download="매물수익계산_미션.png">다운로드 다시 시도</a>
+      <button type="button" class="link-btn" id="closeModal2">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var RATES = [
+    { rate: 60, days: 18 },
+    { rate: 70, days: 21 },
+    { rate: 80, days: 24 },
+    { rate: 90, days: 27 }
+  ];
+  var STORE_KEY = 'subin-mission-calc-v2';
+  var FIELDS = ['studentName','region','bizType','capacity','areaPyeong','rooms','baths',
+                'deposit','monthlyRent','initialInvest','nightly','monthlyFixed','cleanPerNight','feeRate'];
+
+  var state = {
+    rows: RATES.map(function (r) { return { rate: r.rate, days: r.days, rev: null, cost: null }; })
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function parseNum(v) {
+    if (v === null || v === undefined) return null;
+    var s = String(v).replace(/,/g, '').replace(/[^0-9.\-]/g, '');
+    if (s === '' || s === '-' || s === '.' || s === '-.') return null;
+    var n = parseFloat(s);
+    return isFinite(n) ? n : null;
+  }
+  function fmt(n) {
+    if (n === null || n === undefined || !isFinite(n)) return '';
+    var r = Math.round(n * 10) / 10;
+    return r.toLocaleString('ko-KR', { maximumFractionDigits: 1 });
+  }
+  function money(n) {
+    if (n === null || n === undefined || !isFinite(n)) return '—';
+    return fmt(n) + '만원';
+  }
+  function val(id) { return parseNum($(id).value); }
+  function valOr(id, d) { var n = val(id); return n === null ? d : n; }
+
+  /* ---------------- table build ---------------- */
+  var tbody = $('tbody');
+  state.rows.forEach(function (row, i) {
+    var tr = document.createElement('tr');
+    var cells = [
+      { k: 'days', cls: 'cell days', label: row.rate + '% 예약률 월 예약일수' },
+      { k: 'rev', cls: 'cell', label: row.rate + '% 월 매출' },
+      { k: 'cost', cls: 'cell', label: row.rate + '% 월 비용' },
+      { k: 'profit', cls: 'cell', label: row.rate + '% 월 순수익' },
+      { k: 'payback', cls: 'cell', label: row.rate + '% 원금회수기간' }
+    ];
+    var html = '<th class="rate" scope="row">' + row.rate + '%</th>';
+    cells.forEach(function (c) {
+      html += '<td' + (c.k === 'profit' ? ' class="pcell"' : '') + '>' +
+        '<input type="text" class="' + c.cls + '" inputmode="decimal" data-i="' + i + '" data-k="' + c.k +
+        '" aria-label="' + c.label + '"></td>';
+    });
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  });
+  function cellInput(i, k) {
+    return tbody.querySelector('input[data-i="' + i + '"][data-k="' + k + '"]');
+  }
+
+  /* ---------------- calculation ---------------- */
+  function globals() {
+    return {
+      nightly: valOr('nightly', 0),
+      fixed: valOr('monthlyFixed', 0),
+      clean: valOr('cleanPerNight', 0),
+      fee: valOr('feeRate', 0),
+      initial: valOr('initialInvest', 0),
+      rent: valOr('monthlyRent', null)
+    };
+  }
+  function computeRow(i, g) {
+    g = g || globals();
+    var r = state.rows[i];
+    var days = r.days || 0;
+    var rev = (r.rev !== null) ? r.rev : g.nightly * days;
+    var autoCost = g.fixed + g.clean * days + rev * g.fee / 100;
+    var cost = (r.cost !== null) ? r.cost : autoCost;
+    var profit = rev - cost;
+    var payback = (g.initial > 0 && profit > 0) ? g.initial / profit : null;
+    return { days: days, rev: rev, cost: cost, profit: profit, payback: payback };
+  }
+
+  function setCellValue(input, text, cls) {
+    if (document.activeElement === input) return;
+    input.value = text;
+    input.classList.toggle('manual', false);
+    if (cls) {
+      input.classList.remove('pos', 'neg');
+      input.classList.add(cls);
+    } else {
+      input.classList.remove('pos', 'neg');
+    }
+  }
+
+  function render() {
+    var g = globals();
+    state.rows.forEach(function (r, i) {
+      var c = computeRow(i, g);
+
+      var daysIn = cellInput(i, 'days');
+      setCellValue(daysIn, fmt(c.days));
+
+      var revIn = cellInput(i, 'rev');
+      setCellValue(revIn, fmt(c.rev));
+      revIn.classList.toggle('manual', r.rev !== null);
+
+      var costIn = cellInput(i, 'cost');
+      setCellValue(costIn, fmt(c.cost));
+      costIn.classList.toggle('manual', r.cost !== null);
+
+      var profitIn = cellInput(i, 'profit');
+      setCellValue(profitIn, fmt(c.profit), c.profit < 0 ? 'neg' : (c.profit > 0 ? 'pos' : null));
+
+      var pbIn = cellInput(i, 'payback');
+      setCellValue(pbIn, c.payback === null ? '—' : fmt(c.payback));
+    });
+
+    // hints
+    var hasCore = g.nightly > 0 || g.fixed > 0;
+    $('emptyHint').style.display = hasCore ? 'none' : 'block';
+
+    var warn = $('fixedWarn');
+    if (g.rent !== null && g.fixed > 0 && g.fixed < g.rent) warn.classList.add('show');
+    else warn.classList.remove('show');
+
+    save();
+  }
+
+  /* ---------------- events ---------------- */
+  FIELDS.forEach(function (id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('input', render);
+    el.addEventListener('blur', function () {
+      var n = parseNum(el.value);
+      if (n !== null && id !== 'studentName' && id !== 'region' && id !== 'bizType') {
+        el.value = fmt(n);
+      }
+      render();
+    });
+  });
+
+  tbody.addEventListener('input', function (e) {
+    var inp = e.target;
+    if (!inp.dataset || inp.dataset.i === undefined) return;
+    var i = parseInt(inp.dataset.i, 10);
+    var k = inp.dataset.k;
+    var n = parseNum(inp.value);
+    var r = state.rows[i];
+    var g = globals();
+
+    if (k === 'days') {
+      r.days = (n === null) ? 0 : n;
+      r.rev = null;
+    } else if (k === 'rev') {
+      r.rev = (n === null) ? null : n;
+    } else if (k === 'cost') {
+      r.cost = (n === null) ? null : n;
+    } else if (k === 'profit') {
+      var c = computeRow(i, g);
+      r.cost = (n === null) ? null : Math.round((c.rev - n) * 100) / 100;
+    } else if (k === 'payback') {
+      if (n === null || n <= 0 || g.initial <= 0) {
+        r.cost = null;
+      } else {
+        var c2 = computeRow(i, g);
+        var profit = g.initial / n;
+        r.cost = Math.round((c2.rev - profit) * 100) / 100;
+      }
+    }
+    render();
+  });
+
+  tbody.addEventListener('blur', function (e) {
+    var inp = e.target;
+    if (!inp.dataset || inp.dataset.i === undefined) return;
+    var i = parseInt(inp.dataset.i, 10);
+    var k = inp.dataset.k;
+    if (k === 'payback') return;
+    var c = computeRow(i);
+    var v = (k === 'days') ? c.days : (k === 'rev' ? c.rev : (k === 'cost' ? c.cost : c.profit));
+    if (k === 'profit') v = c.profit;
+    inp.value = (k === 'payback' && c.payback === null) ? '—' : fmt(v);
+    render();
+  }, true);
+
+  $('resetOverrides').addEventListener('click', function () {
+    state.rows.forEach(function (r) {
+      r.days = RATES.filter(function (x) { return x.rate === r.rate; })[0].days;
+      r.rev = null;
+      r.cost = null;
+    });
+    render();
+  });
+
+  $('resetAll').addEventListener('click', function () {
+    FIELDS.forEach(function (id) { if ($(id)) $(id).value = ''; });
+    state.rows.forEach(function (r, idx) {
+      r.days = RATES[idx].days;
+      r.rev = null;
+      r.cost = null;
+    });
+    render();
+    try { localStorage.removeItem(STORE_KEY); } catch (err) {}
+  });
+
+  /* ---------------- persistence ---------------- */
+  function save() {
+    try {
+      var data = { f: {}, rows: state.rows };
+      FIELDS.forEach(function (id) { if ($(id)) data.f[id] = $(id).value; });
+      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+    } catch (err) {}
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (data.f) FIELDS.forEach(function (id) { if ($(id) && data.f[id] !== undefined) $(id).value = data.f[id]; });
+      if (Array.isArray(data.rows)) {
+        state.rows.forEach(function (r, i) {
+          var s = data.rows[i];
+          if (!s) return;
+          if (isFinite(s.days)) r.days = s.days;
+          r.rev = (s.rev === null || s.rev === undefined) ? null : s.rev;
+          r.cost = (s.cost === null || s.cost === undefined) ? null : s.cost;
+        });
+      }
+    } catch (err) {}
+  }
+
+  /* ---------------- image (canvas) ---------------- */
+  function buildInfoItems() {
+    function s(id) { var v = ($(id).value || '').trim(); return v || '—'; }
+    function n(id, unit) { var x = val(id); return (x === null) ? '—' : fmt(x) + unit; }
+    var scale = [];
+    if ($('areaPyeong').value.trim()) scale.push(($('areaPyeong').value.trim()) + '평');
+    if ($('rooms').value.trim()) scale.push(($('rooms').value.trim()) + '방');
+    if ($('baths').value.trim()) scale.push(($('baths').value.trim()) + '욕실');
+
+    var items = [
+      { label: '지역', value: s('region') },
+      { label: '업종', value: s('bizType') },
+      { label: '최대 인원', value: n('capacity', '인') },
+      { label: '규모', value: scale.length ? scale.join(' · ') : '—' },
+      { label: '보증금', value: money(val('deposit')) },
+      { label: '월세', value: money(val('monthlyRent')) },
+      { label: '초기 투자금', value: money(val('initialInvest')) },
+      { label: '1박 요금', value: money(val('nightly')) },
+      { label: '월 고정비', value: money(val('monthlyFixed')) }
+    ];
+    if (val('cleanPerNight') !== null) items.push({ label: '1박당 청소·소모품비', value: money(val('cleanPerNight')) });
+    if (val('feeRate') !== null) items.push({ label: '플랫폼 수수료율', value: fmt(val('feeRate')) + '%' });
+    return items;
+  }
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function fitText(ctx, text, maxW) {
+    if (ctx.measureText(text).width <= maxW) return text;
+    var t = text;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  }
+
+  function wrapText(ctx, text, maxW) {
+    var out = [], line = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (ctx.measureText(line + ch).width > maxW && line !== '') {
+        out.push(line);
+        line = ch;
+      } else {
+        line += ch;
+      }
+    }
+    if (line) out.push(line);
+    return out;
+  }
+
+  var FONT_STACK = '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,sans-serif';
+
+  function drawImage() {
+    var g = globals();
+    var name = ($('studentName').value || '').trim();
+    var items = buildInfoItems();
+    var infoRows = Math.ceil(items.length / 2);
+
+    var S = 2, W = 1080, M = 40, CP = 56;
+    var IX = M + CP, IW = W - 2 * (M + CP);
+    var cardH = CP
+      + 30                                  // eyebrow
+      + 62                                  // title
+      + 34                                  // meta
+      + (name ? 44 : 0)                     // author
+      + 40                                  // divider
+      + 54                                  // section 1 heading
+      + infoRows * 82
+      + 36                                  // gap
+      + 54                                  // section 2 heading
+      + 62 + 4 * 74                         // table
+      + 34                                  // gap
+      + 4 * 30                              // notes
+      + 26                                  // signature
+      + CP;
+    var H = cardH + M * 2;
+
+    var cvs = document.createElement('canvas');
+    cvs.width = W * S;
+    cvs.height = H * S;
+    var ctx = cvs.getContext('2d');
+    ctx.scale(S, S);
+    ctx.textBaseline = 'top';
+
+    // background
+    ctx.fillStyle = '#f2eee6';
+    ctx.fillRect(0, 0, W, H);
+
+    // card
+    ctx.save();
+    ctx.shadowColor = 'rgba(30,46,40,.10)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 8;
+    rr(ctx, M, M, W - M * 2, cardH, 30);
+    ctx.fillStyle = '#fffdf9';
+    ctx.fill();
+    ctx.restore();
+    rr(ctx, M, M, W - M * 2, cardH, 30);
+    ctx.strokeStyle = '#e6dfd2';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    var y = M + CP;
+
+    // eyebrow
+    ctx.fillStyle = '#2c7a6a';
+    ctx.font = '700 21px ' + FONT_STACK;
+    ctx.fillText('이번 주 미션 · 숙빈 2기', IX, y + 4);
+    y += 30;
+
+    // title
+    ctx.fillStyle = '#1d2a33';
+    ctx.font = '800 44px ' + FONT_STACK;
+    ctx.fillText('매물 수익성 계산 결과', IX, y);
+    y += 62;
+
+    // meta
+    ctx.fillStyle = '#5f6c78';
+    ctx.font = '600 21px ' + FONT_STACK;
+    ctx.fillText('12월 16일(수)까지 제출  ·  캐치리얼 → 미션제출', IX, y + 2);
+    y += 34;
+
+    // author chip
+    if (name) {
+      ctx.font = '700 22px ' + FONT_STACK;
+      var label = '작성자  ' + name;
+      var wLabel = ctx.measureText(label).width;
+      rr(ctx, IX, y, wLabel + 36, 36, 18);
+      ctx.fillStyle = '#e9f3ef';
+      ctx.fill();
+      ctx.fillStyle = '#1f5c50';
+      ctx.fillText(label, IX + 18, y + 7);
+      y += 44;
+    }
+
+    // divider
+    ctx.strokeStyle = '#ece6da';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(IX, y);
+    ctx.lineTo(IX + IW, y);
+    ctx.stroke();
+    y += 40;
+
+    // section 1
+    ctx.fillStyle = '#1d2a33';
+    ctx.font = '800 29px ' + FONT_STACK;
+    ctx.fillText('1. 매물 정보', IX, y);
+    y += 54;
+
+    var colW = IW / 2;
+    items.forEach(function (it, i) {
+      var col = i % 2;
+      var row = Math.floor(i / 2);
+      var x = IX + col * colW;
+      var yy = y + row * 82;
+      ctx.fillStyle = '#8b97a2';
+      ctx.font = '600 19px ' + FONT_STACK;
+      ctx.fillText(it.label, x, yy);
+      ctx.fillStyle = '#23323d';
+      ctx.font = '700 27px ' + FONT_STACK;
+      ctx.fillText(fitText(ctx, it.value, colW - 24), x, yy + 27);
+    });
+    y += infoRows * 82 + 36;
+
+    // section 2
+    ctx.fillStyle = '#1d2a33';
+    ctx.font = '800 29px ' + FONT_STACK;
+    var head2 = '2. 예약률별 계산';
+    var head2W = ctx.measureText(head2).width;
+    ctx.fillText(head2, IX, y);
+    ctx.fillStyle = '#8b97a2';
+    ctx.font = '700 20px ' + FONT_STACK;
+    ctx.fillText('(만원)', IX + head2W + 14, y + 7);
+    y += 54;
+
+    // table
+    var cols = [
+      { w: 108, head: '예약률', align: 'center' },
+      { w: 146, head: '월 예약일수', align: 'center' },
+      { w: 158, head: '월 매출', align: 'right' },
+      { w: 158, head: '월 비용', align: 'right' },
+      { w: 166, head: '월 순수익', align: 'right', strong: true },
+      { w: IW - 736, head: '원금회수기간', align: 'right' }
+    ];
+    var rowH = 74, headH = 62;
+
+    // header bg
+    ctx.fillStyle = '#f4f1e9';
+    rr(ctx, IX, y, IW, headH, 12);
+    ctx.fill();
+    // profit header tint
+    var px = IX + 108 + 146 + 158 + 158;
+    ctx.fillStyle = '#e9f3ef';
+    ctx.fillRect(px, y, 166, headH);
+
+    ctx.fillStyle = '#3d4b57';
+    ctx.font = '700 19px ' + FONT_STACK;
+    ctx.textBaseline = 'middle';
+    var cx = IX;
+    cols.forEach(function (col, ci) {
+      var tw = ctx.measureText(col.head).width;
+      var tx;
+      if (ci === 0) tx = cx + (col.w - tw) / 2;
+      else if (col.align === 'center') tx = cx + (col.w - tw) / 2;
+      else tx = cx + col.w - 18 - tw;
+      ctx.fillStyle = col.strong ? '#1f5c50' : '#3d4b57';
+      ctx.fillText(col.head, tx, y + headH / 2);
+      cx += col.w;
+    });
+
+    // rows
+    y += headH;
+    state.rows.forEach(function (r, ri) {
+      var c = computeRow(ri, g);
+      var ry = y + ri * rowH;
+
+      // row bg
+      ctx.fillStyle = (ri % 2 === 0) ? '#fffdf9' : '#fbf9f4';
+      ctx.fillRect(IX, ry, IW, rowH);
+      // profit cell tint
+      ctx.fillStyle = '#f5faf8';
+      ctx.fillRect(px, ry, 166, rowH);
+
+      // separator
+      ctx.strokeStyle = '#ece6da';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(IX, ry + rowH);
+      ctx.lineTo(IX + IW, ry + rowH);
+      ctx.stroke();
+
+      var cells = [
+        { text: r.rate + '%', align: 'center', font: '800 25px ' + FONT_STACK, color: '#1d2a33' },
+        { text: fmt(c.days) + '일', align: 'center', font: '600 24px ' + FONT_STACK, color: '#4b5a66' },
+        { text: fmt(c.rev), align: 'right', font: '700 26px ' + FONT_STACK, color: '#23323d' },
+        { text: fmt(c.cost), align: 'right', font: '700 26px ' + FONT_STACK, color: '#23323d' },
+        { text: fmt(c.profit), align: 'right', font: '800 27px ' + FONT_STACK, color: c.profit < 0 ? '#b23b2e' : '#1f5c50' },
+        { text: c.payback === null ? '—' : fmt(c.payback), align: 'right', font: '700 26px ' + FONT_STACK, color: '#23323d' }
+      ];
+      var cxx = IX;
+      cells.forEach(function (cell, ci) {
+        var tw = ctx.measureText(cell.text).width;
+        ctx.font = cell.font;
+        tw = ctx.measureText(cell.text).width;
+        var tx = (cell.align === 'center') ? cxx + (cols[ci].w - tw) / 2 : cxx + cols[ci].w - 18 - tw;
+        ctx.fillStyle = cell.color;
+        ctx.fillText(cell.text, tx, ry + rowH / 2);
+        cxx += cols[ci].w;
+      });
+    });
+    y += 4 * rowH;
+    ctx.textBaseline = 'top';
+
+    // notes
+    y += 34;
+    ctx.font = '600 19px ' + FONT_STACK;
+    var notes = [
+      '계산 가정 · 주말(금·토)은 매주 꽉 찬다고 가정  예) 60% = 18일 → 주말 8일 + 평일 10일',
+      '월 매출 = 1박 요금 × 월 예약일수  /  월 순수익 = 월 매출 − 월 비용',
+      '월 비용 = 월 고정비 + 청소·소모품(예약일수만큼) + 플랫폼 수수료',
+      '원금회수기간 = 초기 투자금 ÷ 월 순수익 (보증금은 돌려받으므로 제외)'
+    ];
+    notes.forEach(function (line) {
+      ctx.fillStyle = '#77838f';
+      ctx.fillText(fitText(ctx, line, IW), IX, y);
+      y += 30;
+    });
+
+    // signature
+    y += 26;
+    var d = new Date();
+    var stamp = d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2);
+    ctx.font = '600 18px ' + FONT_STACK;
+    ctx.fillStyle = '#a4adb6';
+    ctx.fillText('숙빈 2기 · 캐치리얼 미션  |  ' + stamp, IX, y);
+
+    return cvs;
+  }
+
+  /* ---------------- save flow ---------------- */
+  function openModal(dataUrl) {
+    $('resultImg').src = dataUrl;
+    $('downloadAgain').href = dataUrl;
+    $('modal').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    $('modal').hidden = true;
+    document.body.style.overflow = '';
+  }
+  $('closeModal').addEventListener('click', closeModal);
+  $('closeModal2').addEventListener('click', closeModal);
+  $('modal').addEventListener('click', function (e) {
+    if (e.target === $('modal')) closeModal();
+  });
+
+  $('saveBtn').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    var prev = btn.textContent;
+    btn.textContent = '이미지 만드는 중…';
+    setTimeout(function () {
+      try {
+        var cvs = drawImage();
+        var dataUrl = cvs.toDataURL('image/png');
+        // 1) try download
+        try {
+          var a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = '매물수익계산_미션.png';
+          a.rel = 'noopener';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        } catch (err) {}
+        // 2) always show preview for long-press saving
+        openModal(dataUrl);
+      } catch (err) {
+        alert('이미지를 만드는 중 문제가 생겼어요. 페이지를 새로고침한 뒤 다시 시도해 주세요.');
+      }
+      btn.disabled = false;
+      btn.textContent = prev;
+    }, 30);
+  });
+
+  /* ---------------- init ---------------- */
+  load();
+  render();
+
+  function updateScrollHint() {
+    var el = document.querySelector('.table-scroll');
+    var hint = document.getElementById('scrollHint');
+    if (!el || !hint) return;
+    hint.classList.toggle('show', el.scrollWidth - el.clientWidth > 12);
+  }
+  updateScrollHint();
+  window.addEventListener('resize', updateScrollHint);
+  window.__missionApp = { state: state, computeRow: computeRow, globals: globals, drawImage: drawImage };
+})();
+</script>
+</body>
+</html>
