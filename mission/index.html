@@ -192,7 +192,7 @@
     -webkit-overflow-scrolling:touch;
     background:#fff;
   }
-  table{border-collapse:separate;border-spacing:0;width:100%;min-width:600px}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:800px}
   thead th{
     background:#f5f2ea;
     color:#3a4a56;
@@ -251,6 +251,15 @@
   td input.pos{color:var(--pos)}
   td input.neg{color:var(--neg)}
   td input.days{text-align:center;font-weight:700;color:#3d4b57}
+  td.mixcell{
+    text-align:center;
+    white-space:nowrap;
+    padding:6px 8px;
+    border-bottom:1px solid var(--line-soft);
+    background:#fffdf9;
+  }
+  td.mixcell b{display:block;font-size:13.5px;font-weight:800;color:#2c3a46;line-height:1.35}
+  td.mixcell span{display:block;font-size:12.5px;font-weight:700;color:var(--accent-2);line-height:1.35}
 
   .legend{
     margin:10px 0 0;
@@ -375,7 +384,7 @@
       <div class="meta-row"><span class="k">마감</span><span class="v">12월 16일(수)까지 제출</span></div>
       <div class="meta-row"><span class="k">제출 방법</span><span class="v">캐치리얼 → 미션제출</span></div>
     </div>
-    <p class="notice">💡 1박 요금·예약률은 「부산서울 경쟁숙소 시세조사」 엑셀에서 비슷한 숙소를 찾아 참고하세요.</p>
+    <p class="notice">💡 평일·주말(금·토) 1박 요금은 「부산서울 경쟁숙소 시세조사」 엑셀에서 비슷한 숙소를 찾아 참고하세요.</p>
   </header>
 
   <main>
@@ -455,12 +464,21 @@
         </div>
 
         <div class="field">
-          <label for="nightly">1박 요금</label>
+          <label for="nightlyWeekday">평일 1박 요금</label>
           <div class="unit-wrap">
-            <input type="text" id="nightly" data-f inputmode="decimal" placeholder="예: 18" class="has-unit">
+            <input type="text" id="nightlyWeekday" data-f inputmode="decimal" placeholder="예: 15" class="has-unit">
             <span class="unit">만원</span>
           </div>
-          <p class="desc">비슷한 숙소의 평균 1박 요금</p>
+          <p class="desc">일~목요일 1박 요금</p>
+        </div>
+
+        <div class="field">
+          <label for="nightlyWeekend">주말(금·토) 1박 요금</label>
+          <div class="unit-wrap">
+            <input type="text" id="nightlyWeekend" data-f inputmode="decimal" placeholder="예: 22" class="has-unit">
+            <span class="unit">만원</span>
+          </div>
+          <p class="desc">금·토요일 요금 · 한쪽만 적으면 다른 쪽에도 같은 요금이 적용돼요</p>
         </div>
 
         <div class="field">
@@ -496,7 +514,7 @@
 
     <section class="card">
       <h2><span class="num">2</span>예약률별 계산 <span class="unit">(만원)</span></h2>
-      <p class="lead" id="emptyHint">1박 요금과 월 고정비를 입력하면 자동으로 계산됩니다.</p>
+      <p class="lead" id="emptyHint">평일·주말 1박 요금과 월 고정비를 입력하면 자동으로 계산됩니다.</p>
 
       <p class="scroll-hint" id="scrollHint">← 표를 좌우로 밀면 「월 순수익 · 원금회수기간」까지 보여요</p>
 
@@ -506,6 +524,7 @@
             <tr>
               <th>예약률</th>
               <th>월 예약일수(일)</th>
+              <th>주말·평일 구성</th>
               <th>월 매출</th>
               <th>월 비용</th>
               <th class="profit">월 순수익</th>
@@ -518,6 +537,7 @@
 
       <p class="legend">
         <span class="swatch"></span>파란 칸은 직접 고친 값입니다. 칸을 비우면 다시 자동 계산으로 돌아갑니다.<br>
+        주말(금·토)은 <b>8박 100%</b> 고정이고, 나머지를 평일 22박에 나눕니다.<br>
         숫자 뒤 <b>만원</b> 단위이며, <b>원금회수기간</b>은 초기 투자금 ÷ 월 순수익입니다.
       </p>
 
@@ -529,12 +549,13 @@
       <div class="formula">
         <h3>계산식</h3>
         <ul>
-          <li><b>월 매출</b> = 1박 요금 × 월 예약일수</li>
+          <li><b>월 매출</b> = 주말 8박 × 주말(금·토) 요금 + 평일 예약일수 × 평일 요금</li>
+          <li><b>평일 가동률</b> = (월 예약일수 − 주말 8박) ÷ 평일 22박 <span style="color:#8b97a2">(30일 = 주말 8박 + 평일 22박)</span></li>
           <li><b>월 비용</b> = 월 고정비 + 청소·소모품(예약일수만큼) + 플랫폼 수수료</li>
           <li><b>월 순수익</b> = 월 매출 − 월 비용</li>
           <li><b>원금회수기간</b> = 초기 투자금 ÷ 월 순수익 <span style="color:#8b97a2">(보증금은 돌려받으므로 제외)</span></li>
         </ul>
-        <p class="assume"><b>계산 가정</b> 주말(금·토)은 매주 꽉 찬다고 가정하세요.<br>예) 60% = 18일 → 주말 8일 + 평일 10일</p>
+        <p class="assume"><b>계산 가정</b> 주말(금·토)은 8박 모두 찬다(100%)고 가정합니다. 평일 가동률 = (월 예약일수 − 8박) ÷ 22박<br>예) 60% = 18박 → 주말 8박(100%) + 평일 10박(45.5%) · 90% = 27박 → 주말 8박 + 평일 19박(86.4%)</p>
       </div>
     </section>
 
@@ -580,9 +601,11 @@
     { rate: 80, days: 24 },
     { rate: 90, days: 27 }
   ];
-  var STORE_KEY = 'subin-mission-calc-v2';
+  var STORE_KEY = 'subin-mission-calc-v3';
+  var WEEKEND_DAYS = 8;   // 금·토 8박 (주말 100% 가정)
+  var WEEKDAY_POOL = 22;  // 30일 − 주말 8박
   var FIELDS = ['studentName','region','bizType','capacity','areaPyeong','rooms','baths',
-                'deposit','monthlyRent','initialInvest','nightly','monthlyFixed','cleanPerNight','feeRate'];
+                'deposit','monthlyRent','initialInvest','nightlyWeekday','nightlyWeekend','monthlyFixed','cleanPerNight','feeRate'];
 
   var state = {
     rows: RATES.map(function (r) { return { rate: r.rate, days: r.days, rev: null, cost: null }; })
@@ -614,6 +637,7 @@
     var tr = document.createElement('tr');
     var cells = [
       { k: 'days', cls: 'cell days', label: row.rate + '% 예약률 월 예약일수' },
+      { k: 'mix', cls: 'mixcell', label: row.rate + '% 주말·평일 구성' },
       { k: 'rev', cls: 'cell', label: row.rate + '% 월 매출' },
       { k: 'cost', cls: 'cell', label: row.rate + '% 월 비용' },
       { k: 'profit', cls: 'cell', label: row.rate + '% 월 순수익' },
@@ -621,6 +645,10 @@
     ];
     var html = '<th class="rate" scope="row">' + row.rate + '%</th>';
     cells.forEach(function (c) {
+      if (c.k === 'mix') {
+        html += '<td class="mixcell" data-i="' + i + '" aria-label="' + c.label + '"><b></b><span></span></td>';
+        return;
+      }
       html += '<td' + (c.k === 'profit' ? ' class="pcell"' : '') + '>' +
         '<input type="text" class="' + c.cls + '" inputmode="decimal" data-i="' + i + '" data-k="' + c.k +
         '" aria-label="' + c.label + '"></td>';
@@ -634,8 +662,14 @@
 
   /* ---------------- calculation ---------------- */
   function globals() {
+    var wd = val('nightlyWeekday');
+    var we = val('nightlyWeekend');
+    // 한쪽만 입력하면 다른 쪽에도 같은 요금을 적용
+    if (wd === null) wd = we;
+    if (we === null) we = wd;
     return {
-      nightly: valOr('nightly', 0),
+      weekday: (wd === null) ? 0 : wd,
+      weekend: (we === null) ? 0 : we,
       fixed: valOr('monthlyFixed', 0),
       clean: valOr('cleanPerNight', 0),
       fee: valOr('feeRate', 0),
@@ -643,11 +677,21 @@
       rent: valOr('monthlyRent', null)
     };
   }
+  function splitDays(days) {
+    var d = Math.max(0, Math.min(31, days || 0));
+    var weekend = Math.min(WEEKEND_DAYS, d);
+    return { weekend: weekend, weekday: Math.max(0, d) - weekend };
+  }
+  function weekdayRate(days) {
+    var s = splitDays(days);
+    return Math.round((s.weekday / WEEKDAY_POOL) * 1000) / 10;
+  }
   function computeRow(i, g) {
     g = g || globals();
     var r = state.rows[i];
     var days = r.days || 0;
-    var rev = (r.rev !== null) ? r.rev : g.nightly * days;
+    var sp = splitDays(days);
+    var rev = (r.rev !== null) ? r.rev : (sp.weekend * g.weekend + sp.weekday * g.weekday);
     var autoCost = g.fixed + g.clean * days + rev * g.fee / 100;
     var cost = (r.cost !== null) ? r.cost : autoCost;
     var profit = rev - cost;
@@ -675,6 +719,13 @@
       var daysIn = cellInput(i, 'days');
       setCellValue(daysIn, fmt(c.days));
 
+      var mixTd = tbody.querySelector('td.mixcell[data-i="' + i + '"]');
+      if (mixTd) {
+        var sp2 = splitDays(c.days);
+        mixTd.querySelector('b').textContent = '주말 ' + fmt(sp2.weekend) + '박 + 평일 ' + fmt(sp2.weekday) + '박';
+        mixTd.querySelector('span').textContent = '평일 가동률 ' + fmt(weekdayRate(c.days)) + '%';
+      }
+
       var revIn = cellInput(i, 'rev');
       setCellValue(revIn, fmt(c.rev));
       revIn.classList.toggle('manual', r.rev !== null);
@@ -691,7 +742,7 @@
     });
 
     // hints
-    var hasCore = g.nightly > 0 || g.fixed > 0;
+    var hasCore = g.weekday > 0 || g.weekend > 0 || g.fixed > 0;
     $('emptyHint').style.display = hasCore ? 'none' : 'block';
 
     var warn = $('fixedWarn');
@@ -822,7 +873,8 @@
       { label: '보증금', value: money(val('deposit')) },
       { label: '월세', value: money(val('monthlyRent')) },
       { label: '초기 투자금', value: money(val('initialInvest')) },
-      { label: '1박 요금', value: money(val('nightly')) },
+      { label: '평일 1박 요금', value: (globals().weekday > 0) ? money(globals().weekday) : '—' },
+      { label: '주말(금·토) 1박 요금', value: (globals().weekend > 0) ? money(globals().weekend) : '—' },
       { label: '월 고정비', value: money(val('monthlyFixed')) }
     ];
     if (val('cleanPerNight') !== null) items.push({ label: '1박당 청소·소모품비', value: money(val('cleanPerNight')) });
@@ -876,6 +928,14 @@
 
     var S = 2, W = 1080, M = 40, CP = 56;
     var IX = M + CP, IW = W - 2 * (M + CP);
+    var ROW_H = 84, HEAD_H = 62;
+    var NOTES = [
+      '계산 가정 · 주말(금·토) 8박은 100% 찬다고 가정 / 30일 = 주말 8박 + 평일 22박',
+      '평일 가동률 = (월 예약일수 − 8박) ÷ 22박  예) 60% = 18박 → 평일 10박(45.5%)',
+      '월 매출 = 주말 8박 × 주말 요금 + 평일 예약일수 × 평일 요금',
+      '월 비용 = 월 고정비 + 청소·소모품(예약일수만큼) + 플랫폼 수수료',
+      '원금회수기간 = 초기 투자금 ÷ 월 순수익 (보증금은 돌려받으므로 제외)'
+    ];
     var cardH = CP
       + 30                                  // eyebrow
       + 62                                  // title
@@ -886,9 +946,9 @@
       + infoRows * 82
       + 36                                  // gap
       + 54                                  // section 2 heading
-      + 62 + 4 * 74                         // table
+      + HEAD_H + 4 * ROW_H                  // table
       + 34                                  // gap
-      + 4 * 30                              // notes
+      + NOTES.length * 30                   // notes
       + 26                                  // signature
       + CP;
     var H = cardH + M * 2;
@@ -994,23 +1054,23 @@
 
     // table
     var cols = [
-      { w: 108, head: '예약률', align: 'center' },
-      { w: 146, head: '월 예약일수', align: 'center' },
-      { w: 158, head: '월 매출', align: 'right' },
-      { w: 158, head: '월 비용', align: 'right' },
-      { w: 166, head: '월 순수익', align: 'right', strong: true },
-      { w: IW - 736, head: '원금회수기간', align: 'right' }
+      { w: 86, head: '예약률', align: 'center' },
+      { w: 196, head: '주말·평일 구성', align: 'center' },
+      { w: 142, head: '월 매출', align: 'right' },
+      { w: 142, head: '월 비용', align: 'right' },
+      { w: 152, head: '월 순수익', align: 'right', strong: true },
+      { w: IW - 718, head: '원금회수기간', align: 'right' }
     ];
-    var rowH = 74, headH = 62;
+    var rowH = ROW_H, headH = HEAD_H;
 
     // header bg
     ctx.fillStyle = '#f4f1e9';
     rr(ctx, IX, y, IW, headH, 12);
     ctx.fill();
     // profit header tint
-    var px = IX + 108 + 146 + 158 + 158;
+    var px = IX + 86 + 196 + 142 + 142;
     ctx.fillStyle = '#e9f3ef';
-    ctx.fillRect(px, y, 166, headH);
+    ctx.fillRect(px, y, 152, headH);
 
     ctx.fillStyle = '#3d4b57';
     ctx.font = '700 19px ' + FONT_STACK;
@@ -1038,7 +1098,7 @@
       ctx.fillRect(IX, ry, IW, rowH);
       // profit cell tint
       ctx.fillStyle = '#f5faf8';
-      ctx.fillRect(px, ry, 166, rowH);
+      ctx.fillRect(px, ry, 152, rowH);
 
       // separator
       ctx.strokeStyle = '#ece6da';
@@ -1048,9 +1108,10 @@
       ctx.lineTo(IX + IW, ry + rowH);
       ctx.stroke();
 
+      var sp = splitDays(c.days);
       var cells = [
         { text: r.rate + '%', align: 'center', font: '800 25px ' + FONT_STACK, color: '#1d2a33' },
-        { text: fmt(c.days) + '일', align: 'center', font: '600 24px ' + FONT_STACK, color: '#4b5a66' },
+        { mix: true, align: 'center' },
         { text: fmt(c.rev), align: 'right', font: '700 26px ' + FONT_STACK, color: '#23323d' },
         { text: fmt(c.cost), align: 'right', font: '700 26px ' + FONT_STACK, color: '#23323d' },
         { text: fmt(c.profit), align: 'right', font: '800 27px ' + FONT_STACK, color: c.profit < 0 ? '#b23b2e' : '#1f5c50' },
@@ -1058,6 +1119,18 @@
       ];
       var cxx = IX;
       cells.forEach(function (cell, ci) {
+        if (cell.mix) {
+          var l1 = '주말 ' + fmt(sp.weekend) + '박 + 평일 ' + fmt(sp.weekday) + '박';
+          var l2 = '평일 가동률 ' + fmt(weekdayRate(c.days)) + '%';
+          ctx.font = '800 18px ' + FONT_STACK;
+          ctx.fillStyle = '#2c3a46';
+          ctx.fillText(l1, cxx + (cols[ci].w - ctx.measureText(l1).width) / 2, ry + rowH / 2 - 13);
+          ctx.font = '700 16px ' + FONT_STACK;
+          ctx.fillStyle = '#1f5c50';
+          ctx.fillText(l2, cxx + (cols[ci].w - ctx.measureText(l2).width) / 2, ry + rowH / 2 + 13);
+          cxx += cols[ci].w;
+          return;
+        }
         var tw = ctx.measureText(cell.text).width;
         ctx.font = cell.font;
         tw = ctx.measureText(cell.text).width;
@@ -1073,13 +1146,7 @@
     // notes
     y += 34;
     ctx.font = '600 19px ' + FONT_STACK;
-    var notes = [
-      '계산 가정 · 주말(금·토)은 매주 꽉 찬다고 가정  예) 60% = 18일 → 주말 8일 + 평일 10일',
-      '월 매출 = 1박 요금 × 월 예약일수  /  월 순수익 = 월 매출 − 월 비용',
-      '월 비용 = 월 고정비 + 청소·소모품(예약일수만큼) + 플랫폼 수수료',
-      '원금회수기간 = 초기 투자금 ÷ 월 순수익 (보증금은 돌려받으므로 제외)'
-    ];
-    notes.forEach(function (line) {
+    NOTES.forEach(function (line) {
       ctx.fillStyle = '#77838f';
       ctx.fillText(fitText(ctx, line, IW), IX, y);
       y += 30;
